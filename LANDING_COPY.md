@@ -29,11 +29,16 @@
 
 > **Label displayed in UI:** *Illustrative sample report — synthetic workload figures for demonstration only, not verified customer savings.*
 
-- **Sample Workload Shown:**
-  - Support chat assistant (`gpt-6.3-astra`, 40,000 req/mo, 2,200 avg input / 450 avg output tokens, 65% repeated system prompt)
-  - Nightly ticket tagging (`claude-sonnet-5-5`, 200,000 req/mo, 600 avg input / 40 avg output tokens, 100% batch-eligible)
-- **Illustrative Output Cards:**
-  - Sample baseline spend vs. optimized spend preview, showing lever attribution across Model Downgrade, Prompt Caching, Batch Processing, Intelligent Routing, and Meterline Committed Capacity (20%).
+- **Sample Workload Shown (derived from verified 2026-12-18 OpenAI & Anthropic list rates):**
+  - Support chat (`gpt-6.3-astra` -> `gpt-6.2-sol` + 50% prompt caching, 40,000 req/mo, 2,000 input / 400 output tokens): `$1,280 -> $244/mo`
+  - Nightly ticket tagging (`claude-sonnet-5-5` -> `claude-haiku-5-5` + 100% batch, 200,000 req/mo, 600 input / 50 output tokens): `$340 -> $8.50/mo`
+- **Illustrative Reconciled Totals Displayed:**
+  - Current monthly spend: `$1,620/mo`
+  - Optimized workload expenditure (before Meterline): `$252.50/mo`
+  - Assumed optional Meterline committed-capacity discount (20%): `-$50.50/mo` (commercial scenario, not guaranteed savings)
+  - Final spend (incl. Meterline): `$202/mo`
+  - Total monthly savings: `$1,418/mo` (`-$1,283` model downgrade, `-$76` prompt caching, `-$50.50` assumed Meterline, `-$8.50` batch)
+  - Potential annual savings: `$17,016/yr`
 
 *(Note: TokenWise intentionally excludes fake customer logos, invented user counts, and fabricated testimonials.)*
 

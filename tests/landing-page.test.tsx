@@ -24,10 +24,14 @@ describe("TokenWise Day 1 landing page", () => {
     }
   });
 
-  it("labels the hero report preview explicitly as illustrative sample data", () => {
+  it("labels the hero report preview explicitly as illustrative sample data with reconciled figures", () => {
     render(<HomePage />);
     expect(screen.getAllByText(/Illustrative sample data/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/Not verified customer results/i)).toBeTruthy();
+    expect(screen.getByText(/Not verified customer results or guaranteed savings/i)).toBeTruthy();
+    expect(screen.getByText(/Potential annual savings/i)).toBeTruthy();
+    expect(screen.getByText(/\$252\.50\/mo/)).toBeTruthy();
+    expect(screen.getAllByText(/\$1,418\/mo/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText(/\$17,016/)).toBeTruthy();
   });
 
   it("renders all six required provider categories and five FAQ questions", () => {

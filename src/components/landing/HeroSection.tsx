@@ -5,8 +5,8 @@ import { SampleReportPreview } from "@/components/landing/SampleReportPreview";
 export function HeroSection() {
   return (
     <section className="border-b border-slate-200/80 bg-gradient-to-b from-slate-50/80 to-white">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 md:py-20 lg:grid-cols-12 lg:gap-12">
-        <div className="min-w-0 space-y-6 lg:col-span-6">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 py-8 sm:px-6 sm:py-10 md:py-12 lg:grid-cols-12 lg:gap-10">
+        <div className="min-w-0 space-y-5 lg:col-span-5">
           <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800">
             <span>LLM Cost Intelligence &amp; Optimization</span>
           </div>
@@ -47,7 +47,7 @@ export function HeroSection() {
           </p>
         </div>
 
-        <div className="min-w-0 lg:col-span-6">
+        <div className="min-w-0 lg:col-span-7">
           <SampleReportPreview />
         </div>
       </div>

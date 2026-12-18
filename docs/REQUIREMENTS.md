@@ -77,6 +77,7 @@
 ## 3. Technical, Engineering, Security & Quality Constraints
 
 - **Engineering & Testing:** Minimum 8 automated tests (>= 5 cost engine tests including no-double-counting proof; >= 2 LLM output validation tests). TypeScript strongly preferred; no website builders or prebuilt dashboard templates.
+- **Launch UI Hygiene (Pre-Deployment):** Remove all internal development-day banners, status badges (e.g., `"Day 1 Foundation"`, `"Day 2 (Next)"`, `"Days 3-4 (Planned)"`), and internal build roadmap cards from customer-facing routes (`/`, `/optimizer`, `/report`) before final production deployment.
 - **Git History:** Commits on **at least 5 distinct calendar days** within the 6-day window (`git log --pretty=format:"%ad" --date=short | sort -u | wc -l >= 5`). Conventional Commits preferred; meaningful messages required.
 - **Lighthouse Mobile Thresholds (on deployed URL):** Performance >= 85, Accessibility >= 90, Best Practices >= 90.
 - **Security & LLM Spending:** No secrets in repo or client bundle (`NEXT_PUBLIC_` must never hold secrets). All LLM calls run server-side. Hard daily LLM spend cap <= **$5/day**, safe under concurrent requests. No private dependencies or closed-source libraries.
@@ -136,4 +137,4 @@
 | Feature 5: Lead capture, Supabase, Resend, Upstash Redis rate/budget cap | Server routes + Postgres schema + atomic Lua/Redis $5/day reservation | Day 4 | Not started | Integration checks + concurrent cap simulation |
 | Feature 6: Shareable public report URL + dynamic OG image | `/report/[id]` stripping PII + `next/og` dynamic image + card tags | Day 4 | Not started | Route test + OG image render + PII absence assertion |
 | Entrepreneurial docs (`GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `CUSTOMER_CONVERSATIONS.md`) | Word-count-compliant founder docs + 3 real user interviews | Days 2–5 | Not started | Word count check + real interview verification |
-| Final polish, `TESTS.md`, `RETRO.md`, Vercel deploy, Lighthouse >= 85/90/90 | Production deploy, mobile Lighthouse audit, 6th `BUILD_LOG.md` entry | Day 6 | Not started | Live URL checks, green GitHub Actions on `main`, Lighthouse report |
+| Final polish, launch UI cleanup (remove internal Day N banners), `TESTS.md`, `RETRO.md`, Vercel deploy, Lighthouse >= 85/90/90 | Remove internal dev-day roadmap UI, production deploy, mobile Lighthouse audit, 6th `BUILD_LOG.md` entry | Day 6 | Not started | Live URL checks, green GitHub Actions on `main`, Lighthouse report |
