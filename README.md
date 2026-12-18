@@ -1,13 +1,16 @@
 # TokenWise — By Meterline
 
+[![CI](https://github.com/dakshjoshi10/tokenwise-llm-cost-optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/dakshjoshi10/tokenwise-llm-cost-optimizer/actions/workflows/ci.yml)
+
 TokenWise is a free LLM Cost Optimization and Intelligence Platform built for developers, engineering leads, and startup founders running production AI workloads. Visitors describe their current models, monthly volumes, and quality requirements to uncover defensible cost savings across model downgrades, prompt caching, batch processing, intelligent routing, and Meterline's committed-use API capacity—with no login or API keys required.
 
-> **Current Status:** Day 1 Foundation (18 December 2026). Landing page, `/optimizer` foundation page, typed official pricing catalog, quality-tier methodology, system architecture, and CI pipeline are in place. Multi-line workload form, deterministic cost engine, plain-English intake, lead persistence, and shareable public reports are scheduled for Days 2–5.
+> **Current Status:** Day 1 Foundation published (18 December 2026). Landing page, `/optimizer` foundation page, verified 6-provider pricing catalog (`OpenAI`, `Anthropic`, `Google Gemini`, `Mistral`, `DeepSeek`, `Groq` + `Together AI`), quality-tier methodology, system architecture, and green GitHub Actions CI (`ci.yml`) are in place. Multi-line workload form, deterministic cost engine, plain-English intake, lead persistence, and shareable public reports are scheduled for Days 2–5.
 
 ---
 
-## Deployed URL & Demo
+## Repository, Deployed URL & Demo
 
+- **GitHub Repository:** https://github.com/dakshjoshi10/tokenwise-llm-cost-optimizer
 - **Live Deployed URL:** *Pending Day 6 deployment to Vercel (not yet deployed).*
 - **Demo Video:** *Reserved for Day 6 walkthrough recording.*
 - **Screenshots:** *Reserved for Days 3–6 once the full optimizer and results dashboard are implemented.*
