@@ -72,12 +72,12 @@ export function SampleReportPreview() {
 
       {/* Synthetic Line Items */}
       <div className="mt-4 space-y-2.5">
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 px-3.5 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 px-3.5 py-2.5 text-xs sm:flex-nowrap sm:gap-3">
           <div className="min-w-0">
-            <p className="truncate font-medium text-slate-900">
+            <p className="font-medium text-slate-900">
               Support chat (40k req/mo)
             </p>
-            <p className="mt-0.5 truncate font-mono text-[11px] text-slate-500">
+            <p className="mt-0.5 break-words font-mono text-[11px] text-slate-500">
               gpt-6.3-astra &rarr; gpt-6.2-sol + caching
             </p>
           </div>
@@ -86,12 +86,12 @@ export function SampleReportPreview() {
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 px-3.5 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 px-3.5 py-2.5 text-xs sm:flex-nowrap sm:gap-3">
           <div className="min-w-0">
-            <p className="truncate font-medium text-slate-900">
+            <p className="font-medium text-slate-900">
               Nightly ticket tagging (200k req/mo)
             </p>
-            <p className="mt-0.5 truncate font-mono text-[11px] text-slate-500">
+            <p className="mt-0.5 break-words font-mono text-[11px] text-slate-500">
               claude-sonnet-5-5 &rarr; claude-haiku-5-5 + batch
             </p>
           </div>

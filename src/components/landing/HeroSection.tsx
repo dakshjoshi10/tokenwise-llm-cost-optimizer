@@ -5,13 +5,13 @@ import { SampleReportPreview } from "@/components/landing/SampleReportPreview";
 export function HeroSection() {
   return (
     <section className="border-b border-slate-200/80 bg-gradient-to-b from-slate-50/80 to-white">
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-12 lg:gap-12">
-        <div className="space-y-6 lg:col-span-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 md:py-20 lg:grid-cols-12 lg:gap-12">
+        <div className="min-w-0 space-y-6 lg:col-span-6">
+          <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800">
             <span>LLM Cost Intelligence &amp; Optimization</span>
           </div>
 
-          <h1 className="text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
             Smarter models. Lower costs.
           </h1>
 
@@ -38,16 +38,16 @@ export function HeroSection() {
             </a>
           </div>
 
-          <p className="inline-flex items-center gap-2 text-xs font-medium text-slate-500 sm:text-sm">
+          <p className="flex items-start gap-2 text-xs font-medium text-slate-500 sm:items-center sm:text-sm">
             <ShieldCheck
-              className="h-4 w-4 shrink-0 text-teal-700"
+              className="mt-0.5 h-4 w-4 shrink-0 text-teal-700 sm:mt-0"
               aria-hidden="true"
             />
             <span>Free to use. No signup required. Transparent calculations.</span>
           </p>
         </div>
 
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <SampleReportPreview />
         </div>
       </div>
