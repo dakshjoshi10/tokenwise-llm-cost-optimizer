@@ -9,7 +9,7 @@
 ## 1. Six Mandatory MVP Features
 
 1. **Workload Input**
-   - Support current models from at least 6 providers as of submission week: OpenAI, Anthropic, Google (Gemini), Mistral, DeepSeek, and at least one open-weight model served by a hosted provider (provisionally Groq; Together AI documented as reference).
+   - Support current models from at least 6 providers as of submission week: OpenAI, Anthropic, Google (Gemini), Mistral, DeepSeek, and hosted open-weight providers (Groq + Together AI for full 3-tier GA coverage).
    - Include flagship, mid-tier, and smallest model within each provider (documenting ambiguity where a provider offers fewer distinct tiers).
    - Multi-line workload support; per line collect: current provider & model, requests/month, average input & output tokens/request, task type (`chat`, `classification/extraction`, `summarisation`, `code generation`, `RAG/Q&A`, `agentic/multi-step`), quality requirement (`must stay frontier`, `good enough is fine`, `cheapest that works`), share of input that is a repeated prefix, share of requests that can wait up to 24 hours.
    - Form state must persist across page reloads.

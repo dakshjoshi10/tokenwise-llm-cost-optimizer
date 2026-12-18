@@ -157,7 +157,9 @@ export default function OptimizerFoundationPage() {
                     </td>
                     <td className="py-3 pr-4 text-slate-600">
                       {model.batch.supported
-                        ? `${Math.round(model.batch.discountRate * 100)}% off`
+                        ? model.batch.discountRate > 0
+                          ? `${Math.round(model.batch.discountRate * 100)}% off`
+                          : "0% (std rate)"
                         : "Unsupported"}
                     </td>
                     <td className="py-3">

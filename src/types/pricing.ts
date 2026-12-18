@@ -7,6 +7,7 @@ export const ProviderIdSchema = z.enum([
   "mistral",
   "deepseek",
   "groq",
+  "together",
 ]);
 
 export type ProviderId = z.infer<typeof ProviderIdSchema>;
@@ -19,6 +20,7 @@ export const VerificationStatusSchema = z.enum([
   "conditional",
   "unverified",
   "enterprise_custom",
+  "deprecated",
 ]);
 export type VerificationStatus = z.infer<typeof VerificationStatusSchema>;
 
@@ -26,8 +28,10 @@ export const PricingRatesSchema = z.object({
   inputUsd: z.number().nonnegative().nullable(),
   outputUsd: z.number().nonnegative().nullable(),
   cachedInputReadUsd: z.number().nonnegative().nullable(),
-  cacheWrite5mUsd: z.number().nonnegative().nullable(),
-  cacheWrite1hUsd: z.number().nonnegative().nullable(),
+  /** Short TTL cache write rate (e.g., Anthropic 5m write 1.25x, OpenAI Responses 30m write 1.25x). */
+  cacheWriteShortUsd: z.number().nonnegative().nullable(),
+  /** Extended TTL cache write rate (e.g., Anthropic 1h write 2.0x, OpenAI Responses 12h write 2.5x). */
+  cacheWriteLongUsd: z.number().nonnegative().nullable(),
   batchInputUsd: z.number().nonnegative().nullable(),
   batchOutputUsd: z.number().nonnegative().nullable(),
 });
@@ -82,14 +86,14 @@ export const ModelPricingEntrySchema = z
         });
       }
     }
-    if (entry.batch.supported && entry.includedInEngine) {
+    if (entry.batch.supported && entry.batch.discountRate > 0 && entry.includedInEngine) {
       if (
         entry.pricingPer1M.batchInputUsd === null ||
         entry.pricingPer1M.batchOutputUsd === null
       ) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: `Model ${entry.id} marks batch supported without batch input/output rates`,
+          message: `Model ${entry.id} marks batch discount without batch input/output rates`,
         });
       }
     }

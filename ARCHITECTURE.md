@@ -183,6 +183,6 @@ At 10,000 reports/day (~7 requests/minute average, ~30–50 requests/minute peak
 
 ## 14. Known Limitations & Unresolved Decisions (Day 1)
 
-1. **Provider Catalog Ambiguities:** DeepSeek lists only two active models (`deepseek-v4-pro`, `deepseek-flash`) and no native Batch API; Groq's Meta Llama models moved to Enterprise/Contact Sales, leaving `gpt-oss-120b` and `gpt-oss-20b` as GA self-serve benchmarks. Both are documented in `PRICING_SOURCES.md` and will shape Day 2's fallback/reference recommendations.
-2. **Anthropic Cache Minimums:** Exact per-5.5-model minimum cache token floors need direct verification before Day 2's caching threshold logic is locked.
+1. **Provider Catalog Ambiguities:** DeepSeek lists only two active text models (`deepseek-v4-pro` and `deepseek-flash`) and no native Batch API; Groq's Meta Llama models moved to Enterprise/Contact Sales, leaving two GA self-serve models (`gpt-oss-120b` and `gpt-oss-20b`), so Together AI (`Kimi-K3.1-Pro`, `Muse-Glimmer-30B`, `GLM-5.3-Flash`) was added to provide full 3-tier GA open-weight coverage.
+2. **Unscored Models on Public Leaderboards:** `gemini-3.8-flash`, `ministral-3-3b-25-12`, and `openai/gpt-oss-20b` lack AA Intelligence Index v5 scores in the 2026-12-18 leaderboard snapshot, and `lmarena.ai/leaderboard` returned HTTP 403 to direct scripted access; those placements remain gated conservatively until Day 2 engine lock-in.
 3. **Database & Redis Provisioning:** Supabase, Resend, and Upstash credentials have not been provisioned yet (planned for Days 3–4).

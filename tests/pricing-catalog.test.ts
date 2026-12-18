@@ -8,7 +8,7 @@ import {
 import { ModelPricingEntrySchema, ProviderIdSchema } from "@/types/pricing";
 
 describe("TokenWise verified pricing catalog", () => {
-  it("covers all six required provider categories with verified engine models", () => {
+  it("covers all required provider categories including hosted open-weight providers", () => {
     const engineModels = getEngineModels();
     const providers = new Set(engineModels.map((model) => model.provider));
 
@@ -17,7 +17,7 @@ describe("TokenWise verified pricing catalog", () => {
     }
   });
 
-  it("excludes unverified and enterprise-custom entries from the calculation engine", () => {
+  it("excludes unverified, deprecated, and enterprise-custom entries from the calculation engine", () => {
     for (const entry of PRICING_CATALOG) {
       if (entry.status !== "verified") {
         expect(entry.includedInEngine).toBe(false);
@@ -28,28 +28,46 @@ describe("TokenWise verified pricing catalog", () => {
     }
   });
 
-  it("rejects schema validation if an unverified entry is accidentally enabled in the engine", () => {
-    const sample = PRICING_CATALOG.find((m) => m.id === "mistral-large-4-preview");
-    expect(sample).toBeDefined();
+  it("rejects schema validation if an unverified or deprecated entry is enabled in the engine", () => {
+    const previewModel = PRICING_CATALOG.find((m) => m.id === "mistral-5-flash");
+    expect(previewModel).toBeDefined();
 
-    const invalidResult = ModelPricingEntrySchema.safeParse({
-      ...sample,
+    const invalidPreview = ModelPricingEntrySchema.safeParse({
+      ...previewModel,
       includedInEngine: true,
     });
-    expect(invalidResult.success).toBe(false);
+    expect(invalidPreview.success).toBe(false);
+
+    const deprecatedModel = PRICING_CATALOG.find((m) => m.id === "codestral-2508");
+    expect(deprecatedModel).toBeDefined();
+    expect(deprecatedModel?.includedInEngine).toBe(false);
   });
 
-  it("preserves documented provider-specific batch and caching rules", () => {
+  it("preserves audited provider-specific batch, caching, and threshold rules", () => {
+    const openaiAstra = getModelById("gpt-6.3-astra");
+    expect(openaiAstra?.caching.stacksWithBatch).toBe(true);
+    expect(openaiAstra?.caching.minPrefixTokens).toBe(1024);
+
+    const claudeSonnet = getModelById("claude-sonnet-5-5");
+    expect(claudeSonnet?.caching.stacksWithBatch).toBe(true);
+    expect(claudeSonnet?.caching.minPrefixTokens).toBe(512);
+
+    const geminiFlash = getModelById("gemini-3.8-flash");
+    expect(geminiFlash?.caching.minPrefixTokens).toBe(4096);
+
+    const mistralSmall = getModelById("mistral-small-4-0-26-03");
+    expect(mistralSmall?.caching.supported).toBe(false);
+
     const deepseekPro = getModelById("deepseek-v4-pro");
     expect(deepseekPro?.batch.supported).toBe(false);
 
     const groqOss = getModelById("openai/gpt-oss-120b");
     expect(groqOss?.caching.stacksWithBatch).toBe(false);
 
-    const claudeSonnet = getModelById("claude-sonnet-5-5");
-    expect(claudeSonnet?.caching.stacksWithBatch).toBe(true);
+    const togetherPro = getModelById("moonshotai/Kimi-K3.1-Pro");
+    expect(togetherPro?.batch.discountRate).toBe(0);
 
-    const openaiModels = getModelsByProvider("openai");
-    expect(openaiModels.length).toBeGreaterThanOrEqual(3);
+    expect(getModelsByProvider("openai").length).toBeGreaterThanOrEqual(3);
+    expect(getModelsByProvider("together").length).toBe(3);
   });
 });

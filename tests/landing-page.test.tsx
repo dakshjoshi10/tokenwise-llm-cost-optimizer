@@ -39,7 +39,7 @@ describe("TokenWise Day 1 landing page", () => {
       "Google Gemini",
       "Mistral",
       "DeepSeek",
-      "Hosted Open-Weight (Groq)",
+      "Hosted Open-Weight (Groq & Together)",
     ]) {
       expect(screen.getByRole("heading", { name: provider })).toBeTruthy();
     }
