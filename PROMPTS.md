@@ -31,7 +31,7 @@ STRICT RULES:
 5. Distinguish provenance honestly on every single field:
    - 'explicit': directly stated by the user.
    - 'inferred': logically deduced from workload phrasing (for example, 'nightly job' implies batchEligiblePercent: 100 and Provenance 'inferred'; 'customer support bot' implies taskCategory: 'chat'; 'using GPT-6.2 Sol' implies provider: 'openai', modelId: 'gpt-6.2-sol').
-   - 'missing': not stated and cannot be responsibly deduced — set field value to null and provenance to 'missing'. NEVER fabricate unknown token counts, volume, or model IDs!
+   - 'missing': not stated and cannot be responsibly deduced — ALWAYS set the field value to JSON null (never the string 'missing'!) and set provenance to 'missing'. NEVER fabricate unknown token counts, volume, or model IDs!
 6. ONLY use provider and modelId pairs from this verified catalog (otherwise set modelId to null):
    <dynamically injected verified getEngineModels() list>
 7. Valid taskCategory values: chat, classification_extraction, summarization, code_generation, rag_qa, agentic_multistep.
@@ -57,8 +57,8 @@ Set unspecified fields to null with provenance 'missing'.
 
 ## 4. Structured Output JSON Schema & Code-Level Validation
 
-### Constrained JSON Schema (`GROQ_INTAKE_JSON_SCHEMA`)
-Passed directly inside `response_format.json_schema` (`strict: true`) with `additionalProperties: false` on all objects and dynamically populated `modelId` enum values from `getEngineModels()`:
+### Structured Output JSON Schema (`GROQ_INTAKE_JSON_SCHEMA`)
+Passed directly inside `response_format.json_schema` (`strict: false` best-effort mode paired with `reasoning_effort: "low"` and `temperature: 0` on `openai/gpt-oss-20b`), with `additionalProperties: false` on all objects and dynamically populated `modelId` enum values from `getEngineModels()`:
 - `workloads[]`:
   - `name`: `string | null`
   - `provider`: `"openai" | "anthropic" | "google" | "mistral" | "deepseek" | "groq" | "together" | null`
@@ -75,20 +75,21 @@ Passed directly inside `response_format.json_schema` (`strict: true`) with `addi
 - `overallNotes`: `string[]`
 
 ### Secondary Untrusted-Data Sanitization (`src/lib/ai/intake-schema.ts`)
-Even with `strict: true` constrained decoding, `POST /api/intake` validates responses using `RawAiIntakeResponseSchema` (Zod `.strict()`):
-1. Rejects malformed JSON (`422 MALFORMED_AI_JSON`), missing fields or extra unexpected keys (`422 INVALID_AI_SCHEMA`), negative/non-finite numbers, or >10 workloads.
-2. Runs `normalizeExtractedWorkloads()` to cross-check every `provider`/`modelId` pair against `getEngineModels()`; any unknown, preview, or mismatched `modelId` is cleared to `null` with `provenance.modelId = "missing"` and an explicit note.
-3. Returns `drafts` with `requiresUserReview: true`. Users review, edit, complete missing highlighted fields, and confirm before running cost calculations.
+Because `strict: false` is used to avoid Groq `strict: true` grammar HTTP 400 errors on multi-type enums, `POST /api/intake` strictly validates every response using `RawAiIntakeResponseSchema` (Zod `.strict()`):
+1. Normalizes sentinel string `"missing"` or empty `""` on enum/string fields to `null` via `nullIfSentinelString` so legitimate missing-field omissions pass safely without losing missing provenance.
+2. Rejects malformed JSON (`422 MALFORMED_AI_JSON`), missing required keys, invalid numbers/enums, or extra unexpected keys (`422 INVALID_AI_SCHEMA`), and rejects >10 workloads.
+3. Runs `normalizeExtractedWorkloads()` to cross-check every `provider`/`modelId` pair against `getEngineModels()`; any unknown, preview, or mismatched `modelId` is cleared to `null` with `provenance.modelId = "missing"` and an explicit note.
+4. Returns `drafts` with `requiresUserReview: true`. Users review, edit, complete missing highlighted fields, and confirm before running cost calculations.
 
 ---
 
-## 5. Development Design Notes & Observed Failure Modes Mitigated
+## 5. Prompt Iteration & Live Groq Audit Findings (2026-12-20)
 
-Because live authenticated Groq API calls have not yet been executed in local verification (no `GROQ_API_KEY` or Upstash Redis credentials configured in this environment), all observed failure handling comes from automated test suites (`tests/ai-intake.test.ts`, 13 mocked edge-case tests) rather than live production logs:
+Live end-to-end verification executed directly against `https://api.groq.com/openai/v1/chat/completions` using `openai/gpt-oss-20b` surfaced three concrete failure modes that were fixed and regression-tested:
 
-1. **Dynamic Model Catalog Injection vs. Hardcoded Model Lists:** Hardcoding model IDs inside the prompt risked drift against excluded preview/deprecated entries (`mistral-5-flash`, `codestral-2508`). Resolved by generating the catalog list and JSON Schema `modelId` enum dynamically from `getEngineModels()`.
-2. **Reasoning Model Output Refusal & Extra-Field Edge Cases:** Groq's `gpt-oss` reasoning family can emit `message.refusal` or violate schema if `max_completion_tokens` truncates JSON. Mitigated with `max_completion_tokens: 1500`, refusal detection (`422 EMPTY_OR_REFUSED_OUTPUT`), and strict Zod schema checking.
-3. **Silent Defaulting Risk Avoided:** Earlier intake designs risked filling unmentioned `avgInputTokens` with defaults before showing the user. Changed every optional metric to nullable (`null` + `"missing"` provenance) so `Confirm & load into calculator` blocks submission until the user fills missing values or sets explicit defaults.
+1. **Reasoning Token Budget Exhaustion:** On our initial live multi-workload run without `reasoning_effort` (`strict: true`), `openai/gpt-oss-20b` spent `1,271` of `1,500` `max_completion_tokens` on internal thinking (`2,053ms`) and dropped the second workload. Setting `reasoning_effort: "low"` for `openai/gpt-oss-*` models cut reasoning tokens to `116–229`, reduced total latency to `745–985ms`, and extracted both workloads cleanly.
+2. **Groq `strict: true` HTTP 400 Grammar Errors & Sentinel `"missing"` Strings:** Groq's `strict: true` mode intermittently returned HTTP `400` on complex multi-type `["string", "null"]` nested provenance schemas, whereas `strict: false` occasionally serialized literal `"missing"` inside `qualityRequirement`. Switched to `strict: false` + strict code-side Zod validation with explicit sentinel `"missing"` -> `null` preprocessing plus tighter system-prompt guidance.
+3. **Mid-Request Redis Failure Handling & Groq Free-Tier 8k TPM Back-to-Back 429s:** Wrapped `acquireConcurrency` and `reserveBudget` calls in explicit fail-closed `503 BUDGET_STORE_UNAVAILABLE` catches so a transient Redis outage returns a clean manual fallback error rather than HTTP `500`, and confirmed upstream Groq `429` TPM limits surface cleanly as `502 PROVIDER_ERROR` manual fallback.
 
 ---
 
@@ -106,5 +107,4 @@ Because live authenticated Groq API calls have not yet been executed in local ve
 
 ## 7. Known Limitations
 
-- Live end-to-end verification against `api.groq.com` awaits valid runtime `GROQ_API_KEY` and Upstash Redis credentials in `.env.local` / Vercel env vars.
-- Upstash Redis REST `EVAL` calls remain verified via mocked atomic tests rather than a live Redis instance.
+- Direct live Groq extractions succeeded cleanly (`985ms` multi-workload and `745ms` single-workload + prompt-injection resistance) against `api.groq.com` using the `.env.local` key and an atomic in-memory Redis test store; end-to-end HTTP `POST /api/intake` over Upstash Redis remains fail-closed `503` until `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are provisioned.

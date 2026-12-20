@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-12-20  
 **Framework:** Vitest v5.1.2 (`jsdom` + `@testing-library/react`)  
-**Total Automated Coverage:** 6 test files · 39 passing tests (exceeds the assignment minimum of 8 tests: >= 5 cost engine + >= 2 LLM output validation)
+**Total Automated Coverage:** 6 test files · 42 passing tests (exceeds the assignment minimum of 8 tests: >= 5 cost engine + >= 2 LLM output validation)
 
 ---
 
@@ -25,7 +25,7 @@ All tests execute deterministically without spending external LLM credits (`api.
 
 ## Test Inventory & Coverage
 
-### 1. `tests/cost-engine.test.ts` (15 tests — Feature 3: Deterministic Cost Engine)
+### 1. `tests/cost-engine.test.ts` (16 tests — Feature 3: Deterministic Cost Engine)
 Verifies pure calculation modules under `src/lib/optimization/` against hand-verified arithmetic from `src/lib/pricing/catalog.ts`:
 1. Baseline input & output monthly token arithmetic (`gpt-6.2-sol`).
 2. Monthly/annual reconciliation (`annual === monthly * 12`) and exact lever-sum reconciliation.
@@ -35,15 +35,16 @@ Verifies pure calculation modules under `src/lib/optimization/` against hand-ver
 6. Explicit cache-write surcharge vs. cached-read net valuation (`claude-haiku-5-5` 5m `$0.125` write vs. `$0.01` read at 75% hit rate).
 7. Batch discounts apply strictly to batch-eligible request percentage (`40%` batch slice * `50%` off = `20%`).
 8. Unsupported batch (`deepseek-flash`) and `0%`-discount batch (`zai-org/GLM-5.3-Flash`) contribute `$0` batch savings.
-9. Intelligent routing applies only under `"good_enough"`, respects safety exclusions, and sets routing savings to `$0` on `"cheapest_that_works"`.
+9. Intelligent routing applies only under `"good_enough"`, routes strictly to benchmark-verified `[B]` Tier 3 targets, and sets routing savings to `$0` on `"cheapest_that_works"`.
 10. Optional Meterline `20%` discount applies strictly to remaining optimized spend, never pre-optimization baseline.
 11. **Double-counting prevention** across both stacking (`gpt-6.3-astra` cache-then-batch multiplicative spend) and non-stacking (`openai/gpt-oss-20b` mutually exclusive real-time cache vs. batch slice) scenarios.
 12. Multi-workload aggregate reconciliation across every individual lever and total.
 13. Rejection of negative/NaN volumes, excluded preview models (`mistral-5-flash`), mismatched provider/model pairs, and empty lists.
 14. Already-efficient zero-savings handling and threshold classifications (`high_savings`, `standard_savings`, `low_savings`, `already_efficient`).
 15. Long-context band step-ups (OpenAI `>272k` input 2x/1.5x; Claude Haiku `>100k` input 5x).
+16. Exclusion of unscored `[D]` provisional models from automated primary switches and routing targets.
 
-### 2. `tests/ai-intake.test.ts` (13 tests — Feature 2: AI Intake Validation & Atomic Budget Safeguards)
+### 2. `tests/ai-intake.test.ts` (15 tests — Feature 2: AI Intake Validation & Atomic Budget Safeguards)
 Tests `handleIntakePost`, `handleIntakeStatus`, `budget-guard.ts`, and `intake-schema.ts` with deterministic atomic Redis test doubles and mocked Groq HTTP responses:
 1. Valid multi-workload extraction preserving explicit/inferred/missing provenance and post-call usage reconciliation.
 2. Malformed JSON response returns `422 MALFORMED_AI_JSON`.
@@ -58,6 +59,8 @@ Tests `handleIntakePost`, `handleIntakeStatus`, `budget-guard.ts`, and `intake-s
 11. Per-IP sliding minute window enforces `429 RATE_LIMITED`.
 12. Malformed request JSON and oversized input (`>3,000` chars) rejected (`400`) prior to Redis/Groq calls.
 13. Model `refusal` payloads (`422 EMPTY_OR_REFUSED_OUTPUT`) and unexpected injected properties (`422 INVALID_AI_SCHEMA`) rejected cleanly.
+14. Redis outage mid-request (`reserveBudget` / `acquireConcurrency` throw) fails closed with `503 BUDGET_STORE_UNAVAILABLE`.
+15. Sentinel string `"missing"` or empty `""` normalized safely to `null` with `"missing"` provenance.
 
 ### 3. `tests/optimizer-page.test.tsx` (3 tests — Feature 1 & Feature 4 UI)
 1. Confirms `/optimizer` workspace removes all Day 1 development banners/roadmaps and displays manual + AI intake tabs.
