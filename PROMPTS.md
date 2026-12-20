@@ -105,6 +105,11 @@ Live end-to-end verification executed directly against `https://api.groq.com/ope
 
 ---
 
-## 7. Known Limitations
+## 7. Known Limitations & Live Verification Summary
 
-- Direct live Groq extractions succeeded cleanly (`985ms` multi-workload and `745ms` single-workload + prompt-injection resistance) against `api.groq.com` using the `.env.local` key and an atomic in-memory Redis test store; end-to-end HTTP `POST /api/intake` over Upstash Redis remains fail-closed `503` until `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are provisioned.
+- **End-to-End Live Verification (2026-12-20):** Verified the full production flow (`Browser -> GET/POST /api/intake -> Upstash Redis REST Lua -> Groq openai/gpt-oss-20b -> Zod Validation -> Review UI -> Cost Engine -> Results Dashboard`) on `http://localhost:3000`:
+  - `GET /api/intake` returned `200 { aiEnabled: true, model: "openai/gpt-oss-20b" }`.
+  - Browser multi-workload extraction succeeded in `1,411ms` (extracting both Chat and Classification workloads, flagging missing token counts for manual completion prior to calculation).
+  - Controlled single-workload extraction with missing fields returned `200` (`1` draft with `explicit`/`inferred`/`missing` provenance).
+  - Upstash Redis REST live verification confirmed `PING -> PONG`, atomic microdollar reservation/reconciliation, `$5.00` (`5,000,000` microdollar) cap exhaustion block, concurrent 6-request burst race prevention (`2` allowed / `4` blocked), IP sliding-window rate limiting, concurrency lease bounding, UTC date key rotation, timeout reservation retention, and fail-closed `503 BUDGET_STORE_UNAVAILABLE` on unreachable Redis.
+- **Remaining Operational Constraints:** Groq's on-demand tier enforces an `8,000` TPM rate ceiling on `openai/gpt-oss-20b`; rapid bursts exceeding `8,000` TPM surface safely via the `502 PROVIDER_ERROR` manual fallback banner.

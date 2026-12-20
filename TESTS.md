@@ -75,3 +75,10 @@ Verifies hero copy constraints, illustrative label honesty, 5 FAQ items, and zer
 
 ### 6. `tests/sample-report.test.ts` (1 test)
 Verifies arithmetic reconciliation of the landing-page illustrative hero report (`$1,620 -> $252.50 -> $202.00`).
+
+---
+
+### Live Integration Verification (Executed 2026-12-20)
+In addition to the 42 deterministic Vitest unit/component checks (mocked in CI so zero paid credits run on push), live integration checks were executed locally against `.env.local` credentials:
+- **Upstash Redis REST (`meet-sawfly-193325.upstash.io`):** Verified `PING`, atomic Lua reservation + usage reconciliation, concurrent 6-request race (`2` allowed, `4` blocked at cap), `$5.00` cap exhaustion block, IP RPM limit, concurrency lease acquire/release, UTC midnight date rollover keys, timeout non-refund retention, and fail-closed `503` on broken Redis host using isolated `tokenwise:test:audit:*` keys cleaned up after execution.
+- **Browser Live AI Flow (`http://localhost:3000/optimizer`):** Verified `GET /api/intake -> aiEnabled: true`, live multi-workload & single-workload extraction via Groq `openai/gpt-oss-20b`, explicit/inferred/missing review UI completion, deterministic calculation, and `390px` mobile layout with 0 console/runtime errors.

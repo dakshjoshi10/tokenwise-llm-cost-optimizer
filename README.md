@@ -4,7 +4,7 @@
 
 TokenWise is a free LLM Cost Optimization and Intelligence Platform built for developers, engineering leads, and startup founders running production AI workloads. Visitors describe their current models, monthly volumes, and quality requirements to uncover defensible cost savings across model downgrades, prompt caching, batch processing, intelligent routing, and Meterline's committed-use API capacity—with no login or API keys required.
 
-> **Current Status:** Day 3 Checkpoint completed (20 December 2026; combined Day 2 & Day 3 scope). Landing page (`/`), persistent multi-workload optimizer (`/optimizer`), deterministic 5-lever optimization engine (`src/lib/optimization/`), validated plain-English AI intake API (`POST /api/intake`, awaiting live `GROQ_API_KEY` + Upstash Redis credentials; fails closed safely with manual fallback), interactive Recharts results dashboard, `PROMPTS.md`, `TESTS.md`, and **39 passing automated tests** are in place. Lead capture persistence (Supabase), transactional email (Resend), public `/report/[id]` URLs, dynamic Open Graph cards, and Vercel production deployment are scheduled next.
+> **Current Status:** Day 2–3 Scope Closed (20 December 2026; MVP Features 1–4 verified end-to-end). Landing page (`/`), persistent multi-workload optimizer (`/optimizer`), deterministic 5-lever optimization engine (`src/lib/optimization/`), live end-to-end plain-English AI intake (`POST /api/intake` verified live against Groq `openai/gpt-oss-20b` + Upstash Redis atomic Lua `$5/day` spend cap & IP rate limit), interactive Recharts results dashboard, `PROMPTS.md`, `TESTS.md`, submission screenshots (`docs/screenshots/`), and **42 passing automated tests** are in place. Features 5–6 (Supabase persistence, Resend email, public `/report/[id]`, `next/og`), entrepreneurial docs, and Vercel production deployment remain scheduled for upcoming development days.
 
 ---
 
@@ -13,13 +13,18 @@ TokenWise is a free LLM Cost Optimization and Intelligence Platform built for de
 - **GitHub Repository:** https://github.com/dakshjoshi10/tokenwise-llm-cost-optimizer
 - **Live Deployed URL:** *Pending Day 6 deployment to Vercel (not yet deployed).*
 - **Demo Video:** *Reserved for Day 6 walkthrough recording.*
-- **Screenshots:** *Reserved for final Day 6 README media bundle after production deployment.*
+- **Screenshots (`docs/screenshots/`):**
+  - `docs/screenshots/01-manual-workload-editor.png` — Persistent multi-workload manual editor
+  - `docs/screenshots/02-live-ai-intake.png` — Plain-English AI intake workspace
+  - `docs/screenshots/03-ai-extracted-review.png` — Extracted drafts with `Explicit` / `Inferred` / `Missing` provenance badges
+  - `docs/screenshots/04-results-dashboard-desktop.png` — Desktop optimization dashboard & Recharts breakdowns
+  - `docs/screenshots/05-results-dashboard-mobile.png` — Responsive mobile results dashboard (`390px`)
 
 ---
 
 ## Technology Stack
 
-- **Implemented (Days 1–3):** Next.js 16 (App Router), React 19, TypeScript (strict mode), Tailwind CSS v4, React Hook Form + `@hookform/resolvers`, Recharts, Lucide React, Zod, Vitest, ESLint, GitHub Actions, Groq Structured Outputs + Upstash Redis Lua budget-guard code (awaiting runtime credentials).
+- **Implemented & Verified (Days 1–3):** Next.js 16 (App Router), React 19, TypeScript (strict mode), Tailwind CSS v4, React Hook Form + `@hookform/resolvers`, Recharts, Lucide React, Zod, Vitest (`42` tests), ESLint, GitHub Actions, Groq Structured Outputs (`openai/gpt-oss-20b`), Upstash Redis REST Lua (atomic daily `$5` budget cap, IP rate limiting, concurrency lease).
 - **Planned (Days 4–6):** Supabase PostgreSQL (report & lead persistence), Resend (transactional email), public shareable `/report/[id]` + `next/og` images, Vercel production deployment.
 
 ---
