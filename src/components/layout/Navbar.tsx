@@ -53,24 +53,24 @@ export function Navbar() {
           aria-label="Primary navigation"
           className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex"
         >
-          <a
-            href="#how-it-works"
+          <Link
+            href="/#how-it-works"
             className="rounded-sm transition-colors hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
           >
             How it works
-          </a>
-          <a
-            href="#methodology"
+          </Link>
+          <Link
+            href="/#methodology"
             className="rounded-sm transition-colors hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
           >
             Methodology
-          </a>
-          <a
-            href="#faq"
+          </Link>
+          <Link
+            href="/#faq"
             className="rounded-sm transition-colors hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
           >
             FAQ
-          </a>
+          </Link>
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
@@ -89,24 +89,24 @@ export function Navbar() {
         aria-label="Mobile section navigation"
         className="flex items-center justify-center gap-5 border-t border-slate-100 bg-slate-50/70 px-4 py-2 text-xs font-medium text-slate-600 md:hidden"
       >
-        <a
-          href="#how-it-works"
+        <Link
+          href="/#how-it-works"
           className="rounded-sm py-0.5 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-teal-700"
         >
           How it works
-        </a>
-        <a
-          href="#methodology"
+        </Link>
+        <Link
+          href="/#methodology"
           className="rounded-sm py-0.5 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-teal-700"
         >
           Methodology
-        </a>
-        <a
-          href="#faq"
+        </Link>
+        <Link
+          href="/#faq"
           className="rounded-sm py-0.5 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-teal-700"
         >
           FAQ
-        </a>
+        </Link>
       </nav>
     </header>
   );
