@@ -19,7 +19,7 @@ export function buildIntakeSystemPrompt(): string {
     "5. Distinguish provenance honestly on every single field:",
     "   - 'explicit': directly stated by the user.",
     "   - 'inferred': logically deduced from workload phrasing (for example, 'nightly job' implies batchEligiblePercent: 100 and Provenance 'inferred'; 'customer support bot' implies taskCategory: 'chat'; 'using GPT-6.2 Sol' implies provider: 'openai', modelId: 'gpt-6.2-sol').",
-    "   - 'missing': not stated and cannot be responsibly deduced — set field value to null and provenance to 'missing'. NEVER fabricate unknown token counts, volume, or model IDs!",
+    "   - 'missing': not stated and cannot be responsibly deduced — ALWAYS set the field value to JSON null (never the string 'missing'!) and set provenance to 'missing'. NEVER fabricate unknown token counts, volume, or model IDs!",
     "6. ONLY use provider and modelId pairs from this verified catalog (otherwise set modelId to null):",
     catalogList,
     "7. Valid taskCategory values: chat, classification_extraction, summarization, code_generation, rag_qa, agentic_multistep.",

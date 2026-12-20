@@ -427,4 +427,56 @@ describe("AI Plain-English Intake & Spending Safeguards", () => {
     expect(r2.status).toBe(422);
     expect(((await r2.json()) as { code: string }).code).toBe("INVALID_AI_SCHEMA");
   });
+
+  it("14. fails closed cleanly with 503 if Redis budget store errors mid-request", async () => {
+    const flakyStore = createInMemoryTestRedisStore();
+    flakyStore.reserveBudget = vi
+      .fn()
+      .mockRejectedValue(new Error("Upstash Redis connection timeout"));
+
+    const fetchMock = vi.fn<typeof fetch>();
+    const res = await handleIntakePost(
+      makeRequest({ description: "Support bot handling 10,000 requests monthly." }),
+      { fetchImpl: fetchMock, redisStore: flakyStore, env: BASE_ENV },
+    );
+
+    expect(res.status).toBe(503);
+    expect(((await res.json()) as { code: string }).code).toBe(
+      "BUDGET_STORE_UNAVAILABLE",
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("15. normalizes sentinel string 'missing' to null with missing provenance", async () => {
+    const redisStore = createInMemoryTestRedisStore();
+    const sentinelPayload = {
+      ...VALID_WORKLOAD_ONE,
+      provider: "missing",
+      modelId: "",
+      taskCategory: "chat",
+      qualityRequirement: "missing",
+    };
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(validGroqPayload([sentinelPayload]));
+
+    const res = await handleIntakePost(
+      makeRequest({ description: "Support bot handling 40k monthly calls." }),
+      { fetchImpl: fetchMock, redisStore, env: BASE_ENV },
+    );
+
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as {
+      drafts: Array<{
+        provider: string | null;
+        modelId: string | null;
+        qualityRequirement: string | null;
+        provenance: Record<string, string>;
+      }>;
+    };
+    expect(json.drafts[0]?.provider).toBeNull();
+    expect(json.drafts[0]?.modelId).toBeNull();
+    expect(json.drafts[0]?.qualityRequirement).toBeNull();
+    expect(json.drafts[0]?.provenance.qualityRequirement).toBe("missing");
+  });
 });

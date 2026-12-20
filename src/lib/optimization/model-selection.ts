@@ -111,12 +111,15 @@ export function selectRecommendedAndAlternatives(
     )
     .sort(compareEvaluations);
 
-  // Only recommend switching to a different model if its unoptimized base rate is strictly
-  // lower than or equal to current baseline (ensures Step 1 downgradeSavingsUsd >= 0)
-  // AND its net post-cache/batch cost beats staying on the current model.
+  // Only recommend switching to a different model if:
+  // 1. It is backed by benchmark evidence (`evidenceType === "benchmark"` — never unscored [D] models),
+  // 2. Its base cost is <= current baseline (ensures Step 1 downgradeSavingsUsd >= 0), and
+  // 3. Its net post-cache/batch cost beats staying on the current model.
   const cheaperSwitchCandidates = eligibleCandidates.filter(
     (candidate) =>
       candidate.model.id !== currentEval.model.id &&
+      MODEL_BENCHMARK_PROFILES[candidate.model.id]?.evidenceType ===
+        "benchmark" &&
       candidate.baseMonthlyUsd <= currentEval.baseMonthlyUsd + 1e-9 &&
       candidate.netMonthlyUsd < currentEval.netMonthlyUsd - 1e-6,
   );
@@ -127,11 +130,13 @@ export function selectRecommendedAndAlternatives(
     ? Math.max(0, currentEval.baseMonthlyUsd - bestCandidate.baseMonthlyUsd)
     : 0;
 
-  // Build up to 3 eligible alternatives cheaper than current net spend (excluding staying on exact same model)
+  // Build up to 3 eligible benchmark-backed alternatives cheaper than current net spend
   const alternativePool = eligibleCandidates
     .filter(
       (candidate) =>
         candidate.model.id !== currentEval.model.id &&
+        MODEL_BENCHMARK_PROFILES[candidate.model.id]?.evidenceType ===
+          "benchmark" &&
         candidate.netMonthlyUsd <= currentEval.netMonthlyUsd + 1e-6,
     )
     .slice(0, 3);

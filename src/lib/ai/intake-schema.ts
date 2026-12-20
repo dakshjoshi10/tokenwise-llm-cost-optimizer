@@ -50,16 +50,22 @@ const NullablePercent = z
   })
   .nullable();
 
+const nullIfSentinelString = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess(
+    (v) => (v === "missing" || v === "" ? null : v),
+    schema.nullable(),
+  );
+
 export const RawAiWorkloadSchema = z
   .object({
     name: z
       .string()
       .trim()
-      .min(1)
       .max(WORKLOAD_LIMITS.MAX_WORKLOAD_NAME_LENGTH)
+      .transform((s) => (s.length === 0 || s === "missing" ? null : s))
       .nullable(),
-    provider: ProviderIdSchema.nullable(),
-    modelId: z.string().trim().min(1).max(120).nullable(),
+    provider: nullIfSentinelString(ProviderIdSchema),
+    modelId: nullIfSentinelString(z.string().trim().min(1).max(120)),
     monthlyRequests: NullableInt(
       WORKLOAD_LIMITS.MIN_MONTHLY_REQUESTS,
       WORKLOAD_LIMITS.MAX_MONTHLY_REQUESTS,
@@ -72,8 +78,8 @@ export const RawAiWorkloadSchema = z
       WORKLOAD_LIMITS.MIN_AVG_OUTPUT_TOKENS,
       WORKLOAD_LIMITS.MAX_AVG_OUTPUT_TOKENS,
     ),
-    taskCategory: TaskCategorySchema.nullable(),
-    qualityRequirement: QualityRequirementSchema.nullable(),
+    taskCategory: nullIfSentinelString(TaskCategorySchema),
+    qualityRequirement: nullIfSentinelString(QualityRequirementSchema),
     repeatedPrefixPercent: NullablePercent,
     batchEligiblePercent: NullablePercent,
     provenance: z
@@ -90,7 +96,10 @@ export const RawAiWorkloadSchema = z
         batchEligiblePercent: AiFieldProvenanceSchema,
       })
       .strict(),
-    extractionNotes: z.array(z.string().trim().min(1).max(240)).max(5),
+    extractionNotes: z
+      .array(z.string().trim().min(1).max(400))
+      .max(5)
+      .default([]),
   })
   .strict();
 
@@ -103,7 +112,10 @@ export const RawAiIntakeResponseSchema = z
         MAX_AI_EXTRACTED_WORKLOADS,
         `Exceeded maximum of ${MAX_AI_EXTRACTED_WORKLOADS} extracted workloads`,
       ),
-    overallNotes: z.array(z.string().trim().min(1).max(240)).max(5),
+    overallNotes: z
+      .array(z.string().trim().min(1).max(400))
+      .max(5)
+      .default([]),
   })
   .strict();
 

@@ -1,6 +1,9 @@
 import { getEngineModels } from "@/lib/pricing/catalog";
 import { evaluateCandidateOnWorkload } from "@/lib/optimization/batch";
-import { getModelTaskTier } from "@/lib/optimization/model-tiers";
+import {
+  MODEL_BENCHMARK_PROFILES,
+  getModelTaskTier,
+} from "@/lib/optimization/model-tiers";
 import type {
   CandidateEvaluation,
   RoutingRecommendation,
@@ -71,11 +74,16 @@ export function evaluateIntelligentRouting(
   const routingFraction = routingSharePercent / 100;
 
   // Under "good_enough", primary traffic stays on Tier 1/2 (`activeEvaluation`),
-  // while the assumed simple fraction routes to a task-eligible Tier 3 budget model.
+  // while the assumed simple fraction routes only to benchmark-verified [B] Tier 3 targets.
   const eligibleTier3Targets = getEngineModels()
     .filter((candidate) => {
       if (candidate.id === activeEvaluation.model.id) return false;
       if (candidate.contextWindowTokens < requiredTokens) return false;
+      if (
+        MODEL_BENCHMARK_PROFILES[candidate.id]?.evidenceType !== "benchmark"
+      ) {
+        return false;
+      }
       const tier = getModelTaskTier(workload.taskCategory, candidate.id);
       return tier === "tier3_budget";
     })

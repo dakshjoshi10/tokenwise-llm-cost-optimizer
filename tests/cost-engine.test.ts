@@ -225,7 +225,8 @@ describe("Deterministic Cost Optimization Engine", () => {
   });
 
   it("9. applies intelligent routing on 'good_enough' without exceeding remaining spend or safety bounds", () => {
-    // High output chat workload stays on good_enough Tier 2 and routes 25% of remaining spend to cheaper Tier 3
+    // Code generation under "good_enough" keeps primary 75% on Tier 2 (deepseek-flash $0.30/$1.20)
+    // and routes 25% of routine queries to benchmark-backed Tier 3 (claude-haiku-5-5 or gpt-6-luna $0.10/$0.50)
     const report = calculateOptimizationReport(
       [
         baseWorkload({
@@ -234,7 +235,7 @@ describe("Deterministic Cost Optimization Engine", () => {
           monthlyRequests: 100_000,
           avgInputTokens: 1_000,
           avgOutputTokens: 1_000,
-          taskCategory: "chat",
+          taskCategory: "code_generation",
           qualityRequirement: "good_enough",
         }),
       ],
@@ -254,6 +255,7 @@ describe("Deterministic Cost Optimization Engine", () => {
       baseWorkload({
         provider: "anthropic",
         modelId: "claude-opus-5-5",
+        taskCategory: "code_generation",
         qualityRequirement: "cheapest_that_works",
       }),
     ]);
@@ -441,5 +443,47 @@ describe("Deterministic Cost Optimization Engine", () => {
     expect(haikuLongRates.longContextApplied).toBe(true);
     expect(haikuLongRates.inputUsd).toBe(0.5);
     expect(haikuLongRates.outputUsd).toBe(2.5);
+  });
+
+  it("16. excludes unscored [D] provisional models from automated primary switches and routing", () => {
+    const unscoredIds = [
+      "gemini-3.8-flash",
+      "ministral-3-3b-25-12",
+      "openai/gpt-oss-20b",
+      "openai/gpt-oss-120b",
+      "mistral-small-4-0-26-03",
+      "meta-models/Muse-Glimmer-30B",
+    ];
+    const report = calculateOptimizationReport([
+      baseWorkload({
+        provider: "openai",
+        modelId: "gpt-6.2-sol",
+        monthlyRequests: 50_000,
+        avgInputTokens: 500,
+        avgOutputTokens: 1_500,
+        taskCategory: "chat",
+        qualityRequirement: "cheapest_that_works",
+      }),
+      baseWorkload({
+        id: "wl-test-2",
+        provider: "anthropic",
+        modelId: "claude-sonnet-5-5",
+        monthlyRequests: 50_000,
+        avgInputTokens: 500,
+        avgOutputTokens: 1_500,
+        taskCategory: "code_generation",
+        qualityRequirement: "good_enough",
+      }),
+    ]);
+
+    for (const res of report.workloadResults) {
+      expect(unscoredIds).not.toContain(res.recommendedModel.id);
+      if (res.routing.targetModelId) {
+        expect(unscoredIds).not.toContain(res.routing.targetModelId);
+      }
+      for (const alt of res.topAlternatives) {
+        expect(unscoredIds).not.toContain(alt.modelId);
+      }
+    }
   });
 });

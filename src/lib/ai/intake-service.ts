@@ -180,11 +180,32 @@ export async function handleIntakePost(
 
   let concurrencyAcquired = false;
   try {
-    const lease = await redisStore.acquireConcurrency({
-      key: concurrencyKey,
-      maxConcurrent,
-      ttlSeconds: 20,
-    });
+    let lease: { acquired: boolean; current: number };
+    let reservation: { allowed: boolean; currentMicrodollars: number };
+    const budgetKey = buildDailyBudgetKey(currentNow);
+    const capMicrodollars = resolveDailyCapMicrodollars(
+      env.LLM_DAILY_SPEND_CAP_USD,
+    );
+    const reserveMicrodollars =
+      estimateConservativeReservationMicrodollars(modelId);
+
+    try {
+      lease = await redisStore.acquireConcurrency({
+        key: concurrencyKey,
+        maxConcurrent,
+        ttlSeconds: 20,
+      });
+    } catch {
+      return NextResponse.json(
+        {
+          code: "BUDGET_STORE_UNAVAILABLE",
+          error:
+            "Unable to verify AI concurrency limit safely. Live AI request blocked; please enter workloads manually.",
+        },
+        { status: 503 },
+      );
+    }
+
     if (!lease.acquired) {
       return NextResponse.json(
         {
@@ -197,19 +218,23 @@ export async function handleIntakePost(
     }
     concurrencyAcquired = true;
 
-    const budgetKey = buildDailyBudgetKey(currentNow);
-    const capMicrodollars = resolveDailyCapMicrodollars(
-      env.LLM_DAILY_SPEND_CAP_USD,
-    );
-    const reserveMicrodollars =
-      estimateConservativeReservationMicrodollars(modelId);
-
-    const reservation = await redisStore.reserveBudget({
-      key: budgetKey,
-      reserveMicrodollars,
-      capMicrodollars,
-      ttlSeconds: BUDGET_KEY_TTL_SECONDS,
-    });
+    try {
+      reservation = await redisStore.reserveBudget({
+        key: budgetKey,
+        reserveMicrodollars,
+        capMicrodollars,
+        ttlSeconds: BUDGET_KEY_TTL_SECONDS,
+      });
+    } catch {
+      return NextResponse.json(
+        {
+          code: "BUDGET_STORE_UNAVAILABLE",
+          error:
+            "Unable to verify daily AI budget guard safely. Live AI request blocked; please enter workloads manually.",
+        },
+        { status: 503 },
+      );
+    }
 
     if (!reservation.allowed) {
       return NextResponse.json(
@@ -235,8 +260,11 @@ export async function handleIntakePost(
         },
         body: JSON.stringify({
           model: modelId,
-          temperature: 0.1,
+          temperature: 0,
           max_completion_tokens: MAX_COMPLETION_TOKENS,
+          ...(modelId.startsWith("openai/gpt-oss-")
+            ? { reasoning_effort: "low" }
+            : {}),
           messages: [
             { role: "system", content: buildIntakeSystemPrompt() },
             {
@@ -248,7 +276,7 @@ export async function handleIntakePost(
             type: "json_schema",
             json_schema: {
               name: "tokenwise_workload_intake",
-              strict: true,
+              strict: false,
               schema: GROQ_INTAKE_JSON_SCHEMA,
             },
           },
