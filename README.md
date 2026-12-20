@@ -4,7 +4,7 @@
 
 TokenWise is a free LLM Cost Optimization and Intelligence Platform built for developers, engineering leads, and startup founders running production AI workloads. Visitors describe their current models, monthly volumes, and quality requirements to uncover defensible cost savings across model downgrades, prompt caching, batch processing, intelligent routing, and Meterline's committed-use API capacity—with no login or API keys required.
 
-> **Current Status:** Day 1 Foundation published (18 December 2026). Landing page, `/optimizer` foundation page, verified 6-provider pricing catalog (`OpenAI`, `Anthropic`, `Google Gemini`, `Mistral`, `DeepSeek`, `Groq` + `Together AI`), quality-tier methodology, system architecture, and green GitHub Actions CI (`ci.yml`) are in place. Multi-line workload form, deterministic cost engine, plain-English intake, lead persistence, and shareable public reports are scheduled for Days 2–5.
+> **Current Status:** Day 3 Checkpoint completed (20 December 2026; combined Day 2 & Day 3 scope). Landing page (`/`), persistent multi-workload optimizer (`/optimizer`), deterministic 5-lever optimization engine (`src/lib/optimization/`), validated plain-English AI intake API (`POST /api/intake`, awaiting live `GROQ_API_KEY` + Upstash Redis credentials; fails closed safely with manual fallback), interactive Recharts results dashboard, `PROMPTS.md`, `TESTS.md`, and **39 passing automated tests** are in place. Lead capture persistence (Supabase), transactional email (Resend), public `/report/[id]` URLs, dynamic Open Graph cards, and Vercel production deployment are scheduled next.
 
 ---
 
@@ -13,14 +13,14 @@ TokenWise is a free LLM Cost Optimization and Intelligence Platform built for de
 - **GitHub Repository:** https://github.com/dakshjoshi10/tokenwise-llm-cost-optimizer
 - **Live Deployed URL:** *Pending Day 6 deployment to Vercel (not yet deployed).*
 - **Demo Video:** *Reserved for Day 6 walkthrough recording.*
-- **Screenshots:** *Reserved for Days 3–6 once the full optimizer and results dashboard are implemented.*
+- **Screenshots:** *Reserved for final Day 6 README media bundle after production deployment.*
 
 ---
 
 ## Technology Stack
 
-- **Implemented (Day 1):** Next.js 16 (App Router), React 19, TypeScript (strict mode), Tailwind CSS v4, Lucide React, Zod, Vitest, ESLint, GitHub Actions.
-- **Planned (Days 2–5):** React Hook Form (workload form), Recharts (lever savings chart), Groq (plain-English intake extraction), Supabase PostgreSQL (report & lead persistence), Resend (transactional email), Upstash Redis (per-IP rate limiting & atomic $5/day LLM spend cap), Playwright (E2E tests), Vercel (deployment).
+- **Implemented (Days 1–3):** Next.js 16 (App Router), React 19, TypeScript (strict mode), Tailwind CSS v4, React Hook Form + `@hookform/resolvers`, Recharts, Lucide React, Zod, Vitest, ESLint, GitHub Actions, Groq Structured Outputs + Upstash Redis Lua budget-guard code (awaiting runtime credentials).
+- **Planned (Days 4–6):** Supabase PostgreSQL (report & lead persistence), Resend (transactional email), public shareable `/report/[id]` + `next/og` images, Vercel production deployment.
 
 ---
 
@@ -32,7 +32,7 @@ TokenWise is a free LLM Cost Optimization and Intelligence Platform built for de
 npm install
 ```
 
-No external API keys or database credentials are required to run Day 1 functionality locally. When integrating server-side services in Days 2–4, copy `.env.example` to `.env.local` and populate the required server-side secrets:
+No external API keys or database credentials are required to run manual workload modeling, optimization calculations, or the interactive results dashboard locally. To enable live plain-English AI workload extraction or planned Day 4 integrations, copy `.env.example` to `.env.local` and supply server-side credentials:
 
 ```bash
 cp .env.example .env.local
@@ -52,13 +52,13 @@ cp .env.example .env.local
 ### 3. Environment Variables (`.env.example`)
 
 - `NEXT_PUBLIC_APP_URL` — Public base URL (default `http://localhost:3000`)
-- `GROQ_API_KEY` — *(Planned Day 3, server-only)* Plain-English workload extraction
-- `LLM_DAILY_SPEND_CAP_USD` — *(Planned Day 3, server-only)* Daily hard LLM spending limit (`5.00`)
+- `GROQ_API_KEY`, `GROQ_MODEL` — *(Server-only)* Plain-English workload extraction (`openai/gpt-oss-20b`)
+- `LLM_DAILY_SPEND_CAP_USD`, `LLM_IP_RPM_LIMIT`, `LLM_MAX_CONCURRENT_REQUESTS` — *(Server-only)* Daily hard spend cap (`5.00`), IP rate limit, and concurrency guard
+- `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` — *(Server-only)* Shared atomic rate limit & microdollar budget reservation
 - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` — *(Planned Day 4, server-only)* Persistent storage
 - `RESEND_API_KEY`, `RESEND_FROM_EMAIL` — *(Planned Day 4, server-only)* Transactional report email
-- `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` — *(Planned Day 4, server-only)* Atomic rate limit & budget reservation
 
-### 4. Planned Deployment Approach
+### 4. Deployment Approach
 
 The application is designed for zero-configuration deployment on **Vercel** from the `main` branch after GitHub Actions CI (`lint`, `typecheck`, `test`, `build`) passes, with server-only environment variables configured in Vercel Project Settings.
 
@@ -69,7 +69,7 @@ The application is designed for zero-configuration deployment on **Vercel** from
 1. **Deterministic Cost Engine Separated from AI Intake:** Using an LLM exclusively for plain-English-to-JSON extraction (Day 3) and keeping all pricing math and model recommendations in pure TypeScript eliminates hallucinated rates and double-counted discounts, at the cost of maintaining a curated pricing catalog (`PRICING_SOURCES.md`).
 2. **Typed Static Pricing Catalog as Single Source of Truth:** Storing verified provider rates in a Zod-validated TypeScript catalog (`src/lib/pricing/catalog.ts`) ensures build-time type safety and sub-millisecond calculations without external API dependencies, requiring manual updates when providers revise prices.
 3. **Explicit Exclusion of Unverified / Enterprise-Only Entries:** Where providers show ambiguity (DeepSeek offering 2 active models instead of 3; Groq moving Meta Llama models to Enterprise/Contact Sales), we exclude unverified/custom rates from automated math rather than guessing prices, sacrificing breadth for defensible accuracy.
-4. **Atomic Redis Budget Reservation Planned Over In-Memory Counters:** Designing an atomic Redis Lua microdollar reservation (`ARCHITECTURE.md`) prevents concurrent serverless requests from exceeding the $5/day LLM spending cap, accepting an external Redis dependency in Day 4 instead of a fragile per-instance variable.
+4. **Atomic Redis Budget Reservation Over In-Memory Counters:** Implementing an atomic Redis Lua microdollar reservation (`src/lib/ai/budget-guard.ts`) prevents concurrent serverless requests from exceeding the $5/day LLM spending cap and fails closed (`503`) if shared Redis credentials are missing.
 5. **No-Login Public Report Split (`reports` vs `leads`):** Separating anonymous workload snapshots from optional lead PII in the planned schema allows shareable `/report/[id]` URLs without exposing emails or company names, adding a small relational join for internal follow-ups.
 
 ---
@@ -80,6 +80,8 @@ The application is designed for zero-configuration deployment on **Vercel** from
 - [PRICING_SOURCES.md](./PRICING_SOURCES.md) — Verified official provider rate cards and limitations
 - [MODEL_TIERS.md](./MODEL_TIERS.md) — Task-specific model quality tiers and benchmark citations
 - [LANDING_COPY.md](./LANDING_COPY.md) — Landing page copy and FAQ specification
+- [PROMPTS.md](./PROMPTS.md) — Plain-English extraction system prompt, strict JSON schema, and budget cap design
+- [TESTS.md](./TESTS.md) — Complete test inventory (39 automated tests) and execution guide
 - [BUILD_LOG.md](./BUILD_LOG.md) — Daily engineering log
 - [docs/REQUIREMENTS.md](./docs/REQUIREMENTS.md) — Official assignment requirements & Day 1–6 tracker
 - [docs/CUSTOMER_INTERVIEW_GUIDE.md](./docs/CUSTOMER_INTERVIEW_GUIDE.md) — Neutral discovery interview guide

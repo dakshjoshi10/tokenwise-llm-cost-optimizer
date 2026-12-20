@@ -2,7 +2,7 @@
 
 **Source of Truth:** `Web Dev Assignment 2026 Credex.pdf` (Round 1 | Meterline (fictional company) | Project: LLM Cost Optimizer | 6-day take-home)  
 **Development Window:** 18 December 2026 – 24 December 2026, 11:59 PM IST  
-**Last Updated:** 2026-12-18 (Day 1)
+**Last Updated:** 2026-12-20 (Day 3 — Combined Day 2 & Day 3 Technical Scope)
 
 ---
 
@@ -124,17 +124,17 @@
 
 | Requirement | Planned Implementation | Target Day | Current Status | Verification Method |
 | :--- | :--- | :---: | :---: | :--- |
-| Next.js App Router + TypeScript strict + Tailwind + ESLint + Vitest | Clean workspace init with strict TS, ESLint, Tailwind v4, Vitest | Day 1 | In progress (Day 1) | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
-| Premium SaaS landing page + `LANDING_COPY.md` | Original light-mode UI, semantic HTML, responsive layout, `/optimizer` stub | Day 1 | In progress (Day 1) | Browser inspection at desktop/tablet/mobile + console/overflow check |
-| Official pricing research (`PRICING_SOURCES.md` + typed catalog) | Official URLs & verified rates for 6 provider categories + Zod schema | Day 1 | In progress (Day 1) | Cross-check against official docs + Zod schema unit tests |
-| Model quality research (`MODEL_TIERS.md`) | Task-specific tiering methodology backed by public benchmarks | Day 1 | In progress (Day 1) | Peer review of citations, benchmark caveats, and task mapping |
-| System architecture (`ARCHITECTURE.md`) & CI (`.github/workflows/ci.yml`) | Detailed Mermaid architecture, $5/day cap design, CI workflow | Day 1 | In progress (Day 1) | CI workflow syntax + local pipeline match |
-| Customer discovery prep (`docs/CUSTOMER_INTERVIEW_GUIDE.md`) | 10–15 min neutral guide + quote capture template | Day 1 | In progress (Day 1) | Checklist against PDF conversation requirements |
-| Feature 1: Multi-line workload form + reload persistence | React Hook Form + Zod + `localStorage` persistence on `/optimizer` | Day 2 | Not started | Unit validation tests + manual reload verification |
-| Feature 3: Deterministic cost engine | Pure TypeScript calculators (downgrade, cache, batch, routing, 20% Meterline) | Day 2 | Not started | >= 5 Vitest unit tests including non-double-counting test |
-| Feature 2: Plain-English AI intake + fallback + `PROMPTS.md` | Server API route with Groq + Zod validation + manual fallback | Day 3 | Not started | >= 2 LLM output validation tests + timeout/failure simulation |
-| Feature 4: Results page + charts + threshold messaging | Recharts lever chart, top-3 model matrix, >$1k / <$50 honesty logic | Day 3 | Not started | Component tests + browser responsive inspection |
-| Feature 5: Lead capture, Supabase, Resend, Upstash Redis rate/budget cap | Server routes + Postgres schema + atomic Lua/Redis $5/day reservation | Day 4 | Not started | Integration checks + concurrent cap simulation |
-| Feature 6: Shareable public report URL + dynamic OG image | `/report/[id]` stripping PII + `next/og` dynamic image + card tags | Day 4 | Not started | Route test + OG image render + PII absence assertion |
-| Entrepreneurial docs (`GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `CUSTOMER_CONVERSATIONS.md`) | Word-count-compliant founder docs + 3 real user interviews | Days 2–5 | Not started | Word count check + real interview verification |
-| Final polish, launch UI cleanup (remove internal Day N banners), `TESTS.md`, `RETRO.md`, Vercel deploy, Lighthouse >= 85/90/90 | Remove internal dev-day roadmap UI, production deploy, mobile Lighthouse audit, 6th `BUILD_LOG.md` entry | Day 6 | Not started | Live URL checks, green GitHub Actions on `main`, Lighthouse report |
+| Next.js App Router + TypeScript strict + Tailwind + ESLint + Vitest | Clean workspace init with strict TS, ESLint, Tailwind v4, Vitest | Day 1 | **Implemented and verified** | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
+| Premium SaaS landing page + `LANDING_COPY.md` | Original light-mode UI, semantic HTML, responsive layout | Day 1 | **Implemented and verified** | Headless Chrome QA (`320px–1440px`), console/overflow check, Vitest |
+| Official pricing research (`PRICING_SOURCES.md` + typed catalog) | Official URLs & verified rates for 6 provider categories + Zod schema | Day 1 | **Implemented and verified** | Cross-checked live docs + Zod catalog unit tests (`4` tests) |
+| Model quality research (`MODEL_TIERS.md` + `model-tiers.ts`) | Task-specific tiering matrix backed by AA v5 & provider docs | Day 1–2 | **Implemented and verified** | Direct citations + engine tier enforcement tests |
+| System architecture (`ARCHITECTURE.md`), CI (`.github/workflows/ci.yml`), `PROMPTS.md`, `TESTS.md` | Mermaid architecture, atomic $5/day cap design, CI pipeline | Days 1–3 | **Implemented and verified** | CI workflow on `main` + `TESTS.md` (`39` passing tests) |
+| Customer discovery prep (`docs/CUSTOMER_INTERVIEW_GUIDE.md`) | 10–15 min neutral guide + quote capture template | Day 1 | **Implemented (prep)**; real interviews **Not implemented** | Checklist against PDF conversation requirements |
+| Feature 1: Multi-line workload form + reload persistence | React Hook Form + `useWatch` + Zod + versioned `localStorage` on `/optimizer` (Day 1 roadmap banners removed) | Day 2 | **Implemented and verified** | `tests/optimizer-page.test.tsx` + headless Chrome reload QA |
+| Feature 3: Deterministic cost engine | Pure TS modules under `src/lib/optimization/` (downgrade, cache, batch, routing, 20% Meterline, non-double-counting) | Day 2 | **Implemented and verified** | `15` deterministic unit tests in `tests/cost-engine.test.ts` |
+| Feature 2: Plain-English AI intake + fallback + `PROMPTS.md` | `POST /api/intake` (Groq `openai/gpt-oss-20b` strict `json_schema` + Zod validation + manual fallback + provenance review UI) | Day 3 | **Implemented, awaiting live credentials** | `13` mocked unit tests (`tests/ai-intake.test.ts`) + UI fallback QA |
+| Feature 4: Results page + charts + threshold messaging | Recharts horizontal charts, top-3 model options, optional Meterline toggle, `>$1k` / `$50–$1k` / `<$50` / `$0` CTAs | Day 3 | **Implemented and verified** | Component tests + `320px–1440px` Chrome QA & screenshots |
+| Feature 5: Lead capture, Supabase, Resend, Upstash live provisioning | Postgres persistence + Resend transactional emails (Note: atomic Lua Redis $5/day cap & IP rate limit already built in `budget-guard.ts` awaiting live Redis creds) | Day 4 | **Partially implemented** (Redis budget/rate guard built; Supabase & Resend **Not implemented**) | Concurrent Redis Lua unit tests passing; DB/email pending Day 4 |
+| Feature 6: Shareable public report URL + dynamic OG image | `/report/[id]` stripping PII + `next/og` dynamic image + card tags | Day 4 | **Not implemented** | Scheduled for Day 4 session |
+| Entrepreneurial docs (`GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `CUSTOMER_CONVERSATIONS.md`) | Word-count-compliant founder docs + 3 real user interviews | Days 2–5 | **Not implemented** | Scheduled for Days 4–5 |
+| Final polish, `RETRO.md`, Vercel production deploy, Mobile Lighthouse >= 85/90/90 | End-to-end production deploy, mobile Lighthouse audit, 6th `BUILD_LOG.md` entry | Day 6 | **Not implemented** | Live URL checks, green GitHub Actions on `main`, Lighthouse report |

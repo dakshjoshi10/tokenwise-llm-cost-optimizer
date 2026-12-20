@@ -83,7 +83,7 @@
 
 ## 4. Unresolved Model Tier Limitations & Caveats
 
-1. **Unscored Models (`[D]`):** `gemini-3.8-flash`, `ministral-3-3b-25-12`, and `openai/gpt-oss-20b` lack a current Artificial Analysis Intelligence Index v5 score in the 2026-12-18 leaderboard snapshot; their Tier 3 placements rely on provider capability docs and will be gated conservatively in the Day 2 engine.
+1. **Unscored Models (`[D]`):** `gemini-3.8-flash`, `ministral-3-3b-25-12`, and `openai/gpt-oss-20b` lack a current Artificial Analysis Intelligence Index v5 score in the 2026-12-18 leaderboard snapshot; in `src/lib/optimization/model-tiers.ts` and the UI results cards, these placements are flagged as `[D]` Provisional and accompanied by trace-eval disclaimers.
 2. **Low Composite Score Outliers:** `deepseek-v4-pro` (`0813`, AA 23) scores below the newer `deepseek-flash` (`1214`, AA 41) despite higher pricing; TokenWise does not assume higher price implies higher capability.
 3. **LMArena Inaccessible Scriptedly:** `lmarena.ai/leaderboard` returned HTTP 403 Forbidden during automated verification, so Elo ratings are excluded until inspected manually.
 4. **No Equivalence Guarantee:** Model substitution **never guarantees identical production quality**; teams must evaluate 50–200 real production traces before switching models.

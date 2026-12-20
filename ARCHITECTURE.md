@@ -1,7 +1,7 @@
 # TokenWise — System Architecture
 
 **Product:** TokenWise (By Meterline)  
-**Status:** Day 1 Foundation (Landing page, typed pricing catalog, CI, and architectural design implemented; intake AI, deterministic cost engine, persistence, email, and public reports planned for Days 2–5).
+**Status:** Day 3 Checkpoint (2026-12-20) — Landing page, `/optimizer` multi-workload calculator, deterministic 5-lever cost engine, Recharts results dashboard, validated `POST /api/intake` Groq route + atomic Redis Lua `$5/day` spend guard are implemented and verified by 39 automated tests; Supabase lead/report persistence, Resend transactional email, public `/report/[id]` routes, and Vercel production deployment are planned for Days 4–6.
 
 ---
 
@@ -13,41 +13,42 @@ TokenWise is a free, no-login LLM Cost Optimization and Intelligence Platform bu
 
 ## 2. Implemented vs. Planned Boundary
 
-| Layer / Capability | Day 1 Status | Planned Target |
+| Layer / Capability | Current Status (2026-12-20) | Target / Verification |
 | :--- | :--- | :--- |
-| Next.js App Router shell, landing page, `/optimizer` foundation | **Implemented** | — |
-| Typed provider pricing catalog & Zod validation (`src/lib/pricing/`) | **Implemented** | Day 2 engine integration |
-| Multi-line structured workload form + reload persistence | Planned | Day 2 |
-| Deterministic cost engine (5 levers, non-double-counting order) | Planned | Day 2 |
-| Plain-English AI intake API (`/api/intake`) + Groq + fallback | Planned | Day 3 |
-| Results view, Recharts lever chart, >$1k / <$50 honesty logic | Planned | Day 3 |
-| Lead capture, Supabase storage, Resend email, Upstash rate/budget cap | Planned | Day 4 |
-| Public `/report/[id]` route + dynamic Open Graph image (`next/og`) | Planned | Day 4 |
+| Next.js App Router shell, landing page (`/`) | **Implemented & verified** | Chrome QA + Vitest |
+| Typed provider pricing catalog (`src/lib/pricing/catalog.ts`) | **Implemented & verified** | Live audited `2026-12-18` + Zod tests |
+| Multi-line structured workload form + versioned `localStorage` persistence | **Implemented & verified** | `OptimizerWorkspace` + reload QA |
+| Deterministic cost engine (`src/lib/optimization/`, 5 non-overlapping levers) | **Implemented & verified** | 15 unit tests (`tests/cost-engine.test.ts`) |
+| Plain-English AI intake API (`/api/intake`, `intake-service.ts`, `budget-guard.ts`) | **Implemented (awaiting live keys)** | Fails closed `503` without keys; 13 mocked tests |
+| Results dashboard, Recharts charts, >$1k / <$50 threshold messaging | **Implemented & verified** | UI tests + `320px–1440px` mobile QA |
+| Lead capture, Supabase storage, Resend transactional email | **Planned** | Day 4 |
+| Public `/report/[id]` route + dynamic Open Graph image (`next/og`) | **Planned** | Day 4 |
 
 ---
 
-## 3. Proposed System Architecture
+## 3. System Architecture (Implemented + Planned)
 
 ```mermaid
 flowchart TD
-    Visitor["Visitor Browser (Next.js App Router)"] -->|"GET /"| Landing["Landing Page (SSR/Static)"]
+    Visitor["Visitor Browser (Next.js App Router)"] -->|"GET /"| Landing["Landing Page (Static)"]
     Visitor -->|"GET /optimizer"| Optimizer["Optimizer Workspace (/optimizer)"]
 
-    Optimizer -->|"1. Plain-English text (Planned Day 3)"| IntakeAPI["POST /api/intake (Server Route)"]
-    IntakeAPI -->|"2a. Check IP rate limit + reserve worst-case cost"| Redis["Upstash Redis (Atomic Lua Budget & Rate Limit)"]
-    Redis -->|"Cap exceeded or rate-limited"| Fallback["Return 429 / Cap-Hit -> Manual Form Fallback"]
-    Redis -->|"Budget reserved"| Groq["Groq API (Structured JSON Extraction, 8s Timeout)"]
+    Optimizer -->|"1. Plain-English text"| IntakeAPI["POST /api/intake (intake-service.ts)"]
+    IntakeAPI -->|"2a. Check missing creds"| MissingCreds["503 AI_SERVICE_UNAVAILABLE -> Manual Fallback"]
+    IntakeAPI -->|"2b. SHA-256 IP Rate Limit + Concurrency Lease + Lua Reserve ($5/day UTC key)"| Redis["Upstash Redis (budget-guard.ts)"]
+    Redis -->|"Cap exceeded or rate-limited"| Fallback["429 Cap/Rate-Limit -> Manual Form Fallback"]
+    Redis -->|"Budget reserved"| Groq["Groq API (openai/gpt-oss-20b strict json_schema, 8s Timeout)"]
     Groq -->|"Timeout / Invalid JSON"| Fallback
-    Groq -->|"3. Validated by Zod Schema"| ReviewUI["User Reviews & Edits Inferred Fields"]
+    Groq -->|"3. Validated by Zod + Reconcile Usage"| ReviewUI["AiIntakePanel: User Reviews Explicit/Inferred/Missing"]
 
-    Optimizer -->|"Manual input or edited AI output"| CostEngine["Deterministic Cost Engine (Pure TypeScript)"]
-    PricingCatalog["Typed Pricing Catalog & Quality Tiers"] --> CostEngine
+    Optimizer -->|"Manual input or confirmed drafts"| CostEngine["Deterministic Cost Engine (src/lib/optimization/)"]
+    PricingCatalog["Pricing Catalog & MODEL_TIERS matrix"] --> CostEngine
 
-    CostEngine -->|"4. Instant Results (No Email Required)"| ResultsUI["Results Dashboard & Lever Breakdown"]
-    ResultsUI -->|"5. Optional Save / Lead Capture (Planned Day 4)"| LeadAPI["POST /api/reports (Server Route)"]
+    CostEngine -->|"4. Instant Results (No Email Wall)"| ResultsUI["ResultsDashboard & SavingsCharts (Recharts)"]
+    ResultsUI -->|"5. Optional Save / Lead Capture (Planned Day 4)"| LeadAPI["POST /api/reports (Planned)"]
     LeadAPI -->|"IP Rate Limit"| Redis
-    LeadAPI -->|"Store report + lead PII"| Postgres["Supabase PostgreSQL"]
-    LeadAPI -->|"Send report link"| Resend["Resend Transactional Email"]
+    LeadAPI -->|"Store report + lead PII"| Postgres["Supabase PostgreSQL (Planned)"]
+    LeadAPI -->|"Send report link"| Resend["Resend Transactional Email (Planned)"]
 
     Visitor -->|"GET /report/[id] (Planned Day 4)"| PublicReport["Public Shareable Report (PII Stripped)"]
     PublicReport -->|"Read non-PII columns"| Postgres
@@ -60,22 +61,22 @@ flowchart TD
 
 | Choice | Why Selected | Alternatives Considered |
 | :--- | :--- | :--- |
-| **Next.js (App Router) + React 19** | Unified full-stack framework: static/SSR landing page for high Lighthouse mobile scores, Server Route Handlers for secret-safe LLM/DB calls, built-in `next/og` for dynamic Open Graph cards, zero-config Vercel deploy. | Separate Vite SPA + Express backend (rejected: unnecessary dual-repo/CORS overhead in 6-day build). |
-| **TypeScript (strict mode)** | Prevents token-unit mismatches (`per1M` vs `per1K`), enforces non-null pricing checks (`noUncheckedIndexedAccess`), and shares schemas cleanly between UI, API, and tests. | Plain JavaScript (rejected: high risk of silent `NaN` or missing-field math bugs). |
-| **Tailwind CSS v4 + Lucide React** | Rapid, consistent design tokens with minimal runtime CSS overhead and accessible vector icons, avoiding bloated UI kits or prebuilt dashboard templates. | MUI / Chakra UI (rejected: heavier client JS bundle hurts mobile Lighthouse performance). |
-| **Zod** | Single source of truth for runtime validation of the pricing catalog (Day 1), workload form inputs (Day 2), and untrusted LLM JSON output (Day 3). | Manual `typeof` checks (rejected: brittle and verbose). |
-| **Vitest** | Fast native TypeScript test runner without Babel/Jest friction, enabling thorough unit tests for pricing integrity, cost math, and LLM schema validation. | Jest (rejected: slower ESM/TS setup with Next.js 16). |
-| **Planned: Supabase Postgres, Groq, Resend, Upstash Redis** | Managed serverless tiers with zero infrastructure ops: Postgres for durable reports/leads, Groq for low-latency JSON extraction, Resend for transactional delivery, Upstash Redis for atomic cross-instance rate limiting and daily spend locks. | In-memory Map rate limiter (rejected: fails across serverless cold starts and concurrent lambdas). |
+| **Next.js 16 (App Router) + React 19** | Unified full-stack framework: static landing/optimizer shells, Server Route Handlers (`POST /api/intake`) keeping keys server-side, planned `next/og` cards, zero-config Vercel deploy. | Separate Vite SPA + Express backend (rejected: unnecessary dual-repo/CORS overhead). |
+| **TypeScript (strict mode)** | Prevents token-unit mismatches (`per1M`), enforces non-null pricing checks (`noUncheckedIndexedAccess`), and shares schemas cleanly across UI, engine, API, and tests. | Plain JavaScript (rejected: high risk of silent `NaN` or missing-field math bugs). |
+| **React Hook Form + Zod + Tailwind v4 + Recharts + Lucide** | Accessible multi-workload state with strict `zodResolver` validation, deterministic responsive charting with table equivalents, and minimal CSS runtime overhead. | Heavy component suites (rejected: bloated client bundle hurts mobile Lighthouse). |
+| **Vitest + JSDOM + Testing Library** | Native TypeScript/ESM test suite verifying 15 deterministic cost invariants and 13 mocked AI/budget edge cases without spending API credits. | Jest (rejected: slower ESM setup with Next.js 16). |
+| **Groq (`openai/gpt-oss-20b`) + Upstash Redis REST Lua** | Sub-0.2¢ constrained `json_schema` strict extraction paired with atomic cross-instance Lua microdollar reservations enforcing the hard `$5/day` cap. | In-memory Map counters (rejected: unsafe across concurrent lambdas). |
+| **Planned (Day 4): Supabase Postgres + Resend** | Managed persistent storage separating PII (`leads`) from public snapshots (`reports`) plus transactional report links. | Client-only sharing (rejected: cannot strip PII server-side or trigger emails). |
 
 ---
 
-## 5. Data Flow: Plain-English Input to Final Report (Planned Days 2–4)
+## 5. Data Flow: Plain-English Input to Final Report
 
-1. **Intake:** Visitor enters free-text workload description (max 1,500 characters) or skips directly to the manual form.
-2. **AI Extraction (Server-Side Only):** `POST /api/intake` validates input length, checks IP rate limit, atomically reserves worst-case request cost from the $5/day budget, and calls Groq with strict JSON schema instructions and an 8-second `AbortController` timeout.
-3. **Schema Validation & Review:** Raw LLM output is parsed and validated with Zod. Every field marked `inferred: true` is highlighted in the UI so the user must review and confirm/edit requests, tokens, task type, and cache/batch percentages **before** cost math runs.
-4. **Deterministic Calculation:** Pure TypeScript functions read from the verified pricing catalog (`src/lib/pricing/catalog.ts`) and quality tier rules (`MODEL_TIERS.md`) to compute baseline spend and ordered lever savings.
-5. **Results & Optional Save:** Results render immediately with no login or email wall. Only if the user chooses to save/email their report does `POST /api/reports` persist the lead + report and email the private/shareable link.
+1. **Intake (`POST /api/intake` or Manual Entry):** Visitor enters free-text workload description (max 3,000 characters) or skips directly to the multi-workload manual form (persisted automatically to versioned `localStorage`).
+2. **AI Extraction (Server-Side Only):** `POST /api/intake` verifies `GROQ_API_KEY` and Upstash Redis configuration (returning `503 AI_SERVICE_UNAVAILABLE` if unconfigured), validates input length, checks SHA-256 IP rate limit (`6 rpm`), acquires a concurrency lease (`max 5`), atomically reserves worst-case request cost from the `$5/day` UTC budget key, and calls Groq (`openai/gpt-oss-20b`, `strict: true` `json_schema`) with an 8-second `AbortController` timeout.
+3. **Schema Validation & Review (`AiIntakePanel.tsx`):** Raw LLM output is validated with strict Zod rules (`RawAiIntakeResponseSchema`) and catalog cross-checking (`normalizeExtractedWorkloads`). Every field carries `"explicit" | "inferred" | "missing"` provenance badges so the user edits and confirms all inputs **before** cost math runs.
+4. **Deterministic Calculation (`src/lib/optimization/`):** Pure TypeScript functions execute sequentially (`model downgrade -> prompt caching -> batch API -> intelligent routing -> optional 20% Meterline committed capacity`) on remaining expenditure using `src/lib/pricing/catalog.ts` and `model-tiers.ts`.
+5. **Results & Planned Save Flow:** Results render immediately (`ResultsDashboard.tsx` + Recharts + threshold CTAs for `>$1k`, `$50–$1k`, `<$50`, `$0`). Persistent save/email/public share links (`POST /api/reports`, `/report/[id]`) are planned for Day 4.
 
 ---
 
@@ -131,34 +132,25 @@ CREATE TABLE leads (
 
 ---
 
-## 10. Proposed Rate-Limiting & Atomic $5/Day LLM Budget Enforcement (Planned Days 3–4)
+## 10. Rate-Limiting & Atomic $5/Day LLM Budget Enforcement (`src/lib/ai/budget-guard.ts`)
 
-### A. Per-IP Rate Limiting
-- **Intake endpoint (`/api/intake`):** Sliding window of **5 requests / 10 minutes / IP** and **15 requests / day / IP**, plus max prompt length of **1,500 characters**.
-- **Lead/Report endpoint (`/api/reports`):** Sliding window of **5 submissions / hour / IP** + honeypot field to block automated spam.
+### A. Per-IP Rate Limiting & Concurrency
+- **Intake endpoint (`POST /api/intake`):** Upstash Redis fixed-minute counter (`tokenwise:rl:ip:<sha256_prefix>:<minute>`, default **6 requests/minute/IP**), max prompt length **3,000 characters**, and distributed concurrency lease (`maxConcurrent = 5`).
+- **Lead/Report endpoint (`POST /api/reports`, Planned Day 4):** Sliding window limit + honeypot check to block automated spam.
 
 ### B. Atomic Daily LLM Spend Cap (`<= $5.00/day`) Under Concurrency
-A naive read-then-increment check allows concurrent requests to race past the $5.00 ceiling. To guarantee hard enforcement under concurrency across serverless instances:
-
-1. **Pre-Request Worst-Case Reservation (Redis Lua Script):**
-   - Keyed by UTC date: `llm:budget:YYYY-MM-DD` (stored in integer **microdollars**, `$1.00 = 1,000,000` units, to avoid floating-point drift; TTL 48 hours).
-   - Compute deterministic worst-case request cost **before** calling Groq:
-     $$\text{maxCostMicros} = \lceil \text{maxInputTokens} \times p_{\text{in}} + \text{maxOutputTokens} \times p_{\text{out}} \rceil$$
-     (with `maxInputTokens` capped at ~1,000 tokens and `maxOutputTokens` capped via `max_tokens: 1000` on the provider call).
-   - An atomic Redis Lua script checks `current + maxCostMicros <= 5_000_000`. If exceeded, it immediately rejects and does **not** invoke the LLM. Otherwise it atomically increments `current` by `maxCostMicros`.
-2. **Post-Request Reconciliation:**
-   - Using token `usage` returned by Groq, compute `actualCostMicros` and atomically decrement `(maxCostMicros - actualCostMicros)` back to the daily key (clamped at 0). If the LLM call errors before returning usage, refund a conservative estimate or retain worst-case reservation safely.
-3. **Cap-Hit Behavior:**
-   - Return HTTP `429` with `{ code: "DAILY_BUDGET_CAP_REACHED", fallback: "manual" }`. The frontend displays a clear, non-alarming banner explaining that today's free AI intake quota is full and seamlessly opens the manual workload form (which requires zero LLM calls).
+A naive read-then-increment check allows concurrent requests to race past the $5.00 ceiling. In `src/lib/ai/budget-guard.ts`, an atomic Upstash Redis Lua script executes in integer microdollars (`1 USD = 1,000,000`, cap clamped `<= 5,000,000`) against UTC-dated keys (`tokenwise:llm:budget:YYYY-MM-DD`, 26-hour TTL):
+1. **Pre-Request Conservative Reservation:** Computes worst-case microdollar ceiling (`(4,000 * inputRate + 1,500 * outputRate) * 1.25`) and runs atomic `EVAL` checking `current + reserve <= cap`. Rejects immediately with `429 DAILY_BUDGET_EXHAUSTED` if exceeded.
+2. **Conservative Post-Request Reconciliation:** Refunds `(reserved - actual)` **only** when Groq returns numeric token usage. If Groq times out, drops the connection, or omits usage, the conservative reservation is retained cleanly so concurrent timeouts cannot overspend `$5/day`.
+3. **Fail-Closed Without Shared Redis:** Missing `GROQ_API_KEY` or Redis credentials returns `503 AI_SERVICE_UNAVAILABLE` rather than using an unsafe per-process counter.
 
 ---
 
 ## 11. LLM Timeout & Manual Fallback Strategy
 
-- Wrap the Groq `fetch`/SDK call in an `AbortController` with an **8-second timeout**.
-- Set `temperature: 0` and enforce JSON mode / structured output.
-- Parse JSON and validate against the strict Zod intake schema (rejecting negative numbers, unknown task types, or empty arrays).
-- On network failure, timeout, HTTP 429, or schema failure, fall back immediately to the manual workload builder with any non-empty prompt preserved so the user can fill in values without losing context.
+- Wraps Groq `fetch` inside an `AbortController` with an **8,000 ms** timeout (`504 PROVIDER_TIMEOUT`), bounded `max_completion_tokens: 1500`, and `response_format: { type: "json_schema", strict: true }`.
+- Validates output with `RawAiIntakeResponseSchema` and `normalizeExtractedWorkloads()`.
+- On any credential absence, timeout, rate limit, provider error, or invalid JSON/schema, `/optimizer` keeps all existing manual workloads intact and switches seamlessly into manual editing.
 
 ---
 
@@ -181,8 +173,8 @@ At 10,000 reports/day (~7 requests/minute average, ~30–50 requests/minute peak
 
 ---
 
-## 14. Known Limitations & Unresolved Decisions (Day 1)
+## 14. Known Limitations & Unresolved Decisions (As of 2026-12-20)
 
-1. **Provider Catalog Ambiguities:** DeepSeek lists only two active text models (`deepseek-v4-pro` and `deepseek-flash`) and no native Batch API; Groq's Meta Llama models moved to Enterprise/Contact Sales, leaving two GA self-serve models (`gpt-oss-120b` and `gpt-oss-20b`), so Together AI (`Kimi-K3.1-Pro`, `Muse-Glimmer-30B`, `GLM-5.3-Flash`) was added to provide full 3-tier GA open-weight coverage.
-2. **Unscored Models on Public Leaderboards:** `gemini-3.8-flash`, `ministral-3-3b-25-12`, and `openai/gpt-oss-20b` lack AA Intelligence Index v5 scores in the 2026-12-18 leaderboard snapshot, and `lmarena.ai/leaderboard` returned HTTP 403 to direct scripted access; those placements remain gated conservatively until Day 2 engine lock-in.
-3. **Database & Redis Provisioning:** Supabase, Resend, and Upstash credentials have not been provisioned yet (planned for Days 3–4).
+1. **Provider Catalog Ambiguities:** DeepSeek lists only two active text models (`deepseek-v4-pro` and `deepseek-flash`) and no native Batch API; Groq's Meta Llama models moved to Enterprise/Contact Sales, leaving two GA self-serve models (`gpt-oss-120b` and `gpt-oss-20b`), so Together AI (`Kimi-K3.1-Pro`, `Muse-Glimmer-30B`, `GLM-5.3-Flash`) provides full 3-tier GA open-weight coverage.
+2. **Unscored Models on Public Leaderboards:** `gemini-3.8-flash`, `ministral-3-3b-25-12`, and `openai/gpt-oss-20b` lack AA Intelligence Index v5 scores in the 2026-12-18 leaderboard snapshot, and `lmarena.ai/leaderboard` returned HTTP 403 to direct scripted access; `model-tiers.ts` marks these `[D]` Provisional and displays trace-validation caveats in results.
+3. **External Runtime Provisioning Pending:** `GROQ_API_KEY`, `UPSTASH_REDIS_*`, `SUPABASE_*`, and `RESEND_*` credentials are not yet populated locally; live AI intake fails closed safely (`503`) until runtime credentials are configured, while manual workload modeling, deterministic optimization, and results visualization run fully offline.
