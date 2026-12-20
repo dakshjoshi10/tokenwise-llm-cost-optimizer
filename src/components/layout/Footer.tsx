@@ -21,35 +21,35 @@ export function Footer() {
             </h2>
             <ul className="space-y-2 text-sm text-slate-600">
               <li>
-                <a
-                  href="#how-it-works"
+                <Link
+                  href="/#how-it-works"
                   className="hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-teal-700"
                 >
                   How it works
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="#methodology"
+                <Link
+                  href="/#methodology"
                   className="hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-teal-700"
                 >
                   Pricing &amp; quality methodology
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="#faq"
+                <Link
+                  href="/#faq"
                   className="hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-teal-700"
                 >
                   Frequently asked questions
-                </a>
+                </Link>
               </li>
               <li>
                 <Link
                   href="/optimizer"
                   className="hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-teal-700"
                 >
-                  Optimizer foundation
+                  Cost calculator
                 </Link>
               </li>
             </ul>
@@ -60,9 +60,9 @@ export function Footer() {
               Privacy &amp; Disclosure
             </h2>
             <p className="text-sm leading-relaxed text-slate-600">
-              No API keys are ever requested. Day 1 runs locally with no data
-              collection. When report saving launches, public share URLs will
-              strip email addresses and company names.
+              No provider API keys are ever requested. Manual workload entries
+              stay in your browser; plain-English descriptions are processed
+              server-side only when you run AI extraction.
             </p>
             <p className="text-xs leading-relaxed text-slate-500">
               Meterline is a fictional company created for the Credex Round 1

@@ -78,7 +78,7 @@ Displayed with an explicit note that TokenWise is an independent analysis tool w
 ## 6. Frequently Asked Questions (5 Questions)
 
 1. **Is my data stored?**  
-   No login is required to calculate your savings. Today's Day 1 foundation runs locally with no data persistence. Once the full calculator and report-saving flow ship, workload inputs will only be saved to a database if you explicitly choose to save or share a report—and public share links will always strip your email and company name.
+   No login is required to calculate your savings. Manual workload inputs stay locally in your browser's storage so your draft survives reloads; plain-English intake sends only your description to the extraction endpoint when requested. Database persistence for optional shareable report URLs is planned separately and will strip email and company names from public views.
 
 2. **How accurate is this?**  
    Every price in TokenWise traces directly to published provider rate cards with a recorded verification date, and cost math is strictly deterministic—never guessed by an LLM. That said, real-world bills depend on actual token distributions, cache hit rates, and reasoning-token variance, so treat every figure as a planning estimate rather than a guarantee.

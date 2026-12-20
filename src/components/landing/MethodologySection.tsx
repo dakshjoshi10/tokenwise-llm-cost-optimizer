@@ -44,8 +44,8 @@ export function MethodologySection() {
             </h2>
           </div>
           <div className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-600">
-            <span className="font-semibold text-slate-900">Build status:</span>{" "}
-            Day 1 foundation live; interactive engine ships in Days 2–3.
+            <span className="font-semibold text-slate-900">Catalog snapshot:</span>{" "}
+            Verified provider pricing audited 2026-12-18 across 23 engine-eligible models.
           </div>
         </div>
 
