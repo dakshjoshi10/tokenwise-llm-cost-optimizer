@@ -4,7 +4,7 @@
 
 TokenWise is a free LLM Cost Optimization and Intelligence Platform built for developers, engineering leads, and startup founders running production AI workloads. Visitors describe their current models, monthly volumes, and quality requirements to uncover defensible cost savings across model downgrades, prompt caching, batch processing, intelligent routing, and Meterline's committed-use API capacity—with no login or API keys required.
 
-> **Current Status:** Day 2–3 Scope Closed (20 December 2026; MVP Features 1–4 verified end-to-end). Landing page (`/`), persistent multi-workload optimizer (`/optimizer`), deterministic 5-lever optimization engine (`src/lib/optimization/`), live end-to-end plain-English AI intake (`POST /api/intake` verified live against Groq `openai/gpt-oss-20b` + Upstash Redis atomic Lua `$5/day` spend cap & IP rate limit), interactive Recharts results dashboard, `PROMPTS.md`, `TESTS.md`, submission screenshots (`docs/screenshots/`), and **42 passing automated tests** are in place. Features 5–6 (Supabase persistence, Resend email, public `/report/[id]`, `next/og`), entrepreneurial docs, and Vercel production deployment remain scheduled for upcoming development days.
+> **Current Status:** Day 4 Technical Scope Completed (21 December 2026; MVP Features 1–6 implemented locally). Features 1–4 (landing page `/`, `/optimizer`, deterministic 5-lever cost engine, live Groq `openai/gpt-oss-20b` + Upstash Redis intake, Recharts results dashboard) are live verified. Features 5–6 (Supabase schema & RLS migrations, `POST /api/reports`, `POST /api/leads`, Resend transactional HTML/text email + retries, PII-stripped `/report/[id]`, dynamic `next/og` `/report/[id]/opengraph-image`, and **58 passing automated tests**) are implemented and awaiting Supabase & Resend credentials for live smoke tests. Entrepreneurial docs and Vercel production deployment remain scheduled for Days 5–6.
 
 ---
 
@@ -19,13 +19,18 @@ TokenWise is a free LLM Cost Optimization and Intelligence Platform built for de
   - `docs/screenshots/03-ai-extracted-review.png` — Extracted drafts with `Explicit` / `Inferred` / `Missing` provenance badges
   - `docs/screenshots/04-results-dashboard-desktop.png` — Desktop optimization dashboard & Recharts breakdowns
   - `docs/screenshots/05-results-dashboard-mobile.png` — Responsive mobile results dashboard (`390px`)
+  - `docs/screenshots/06-lead-capture-and-share.png` — Threshold-aware lead capture & PII-free share controls (fail-closed `503` without Supabase)
+  - `docs/screenshots/07-public-report-unavailable-fallback.png` — Safe public report fallback UI when database storage is unconfigured
+  - `docs/screenshots/08-dynamic-og-image.png` — Generated 1200×630 `next/og` social card preview
+  - `docs/screenshots/09-email-template-preview.png` — Transactional optimization report email layout (no PII or tracking pixels)
 
 ---
 
 ## Technology Stack
 
-- **Implemented & Verified (Days 1–3):** Next.js 16 (App Router), React 19, TypeScript (strict mode), Tailwind CSS v4, React Hook Form + `@hookform/resolvers`, Recharts, Lucide React, Zod, Vitest (`42` tests), ESLint, GitHub Actions, Groq Structured Outputs (`openai/gpt-oss-20b`), Upstash Redis REST Lua (atomic daily `$5` budget cap, IP rate limiting, concurrency lease).
-- **Planned (Days 4–6):** Supabase PostgreSQL (report & lead persistence), Resend (transactional email), public shareable `/report/[id]` + `next/og` images, Vercel production deployment.
+- **Implemented & Live-Verified (Days 1–3):** Next.js 16 (App Router), React 19, TypeScript (strict mode), Tailwind CSS v4, React Hook Form + `@hookform/resolvers`, Recharts, Lucide React, Zod, Vitest (`58` tests), ESLint, GitHub Actions, Groq Structured Outputs (`openai/gpt-oss-20b`), Upstash Redis REST Lua (atomic `$5/day` spend cap & endpoint rate limits).
+- **Implemented Awaiting Live Credentials (Day 4):** `@supabase/supabase-js` (Postgres `reports` & `leads` with RLS), `resend` (transactional HTML/text email delivery), `next/og` (`1200x630` dynamic social preview images).
+- **Planned (Days 5–6):** Vercel production deployment, real customer discovery interviews (`CUSTOMER_CONVERSATIONS.md`), `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `RETRO.md`.
 
 ---
 
@@ -56,12 +61,14 @@ cp .env.example .env.local
 
 ### 3. Environment Variables (`.env.example`)
 
-- `NEXT_PUBLIC_APP_URL` — Public base URL (default `http://localhost:3000`)
+- `NEXT_PUBLIC_APP_URL`, `APP_URL` — Canonical URL (`http://localhost:3000` locally)
 - `GROQ_API_KEY`, `GROQ_MODEL` — *(Server-only)* Plain-English workload extraction (`openai/gpt-oss-20b`)
 - `LLM_DAILY_SPEND_CAP_USD`, `LLM_IP_RPM_LIMIT`, `LLM_MAX_CONCURRENT_REQUESTS` — *(Server-only)* Daily hard spend cap (`5.00`), IP rate limit, and concurrency guard
 - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` — *(Server-only)* Shared atomic rate limit & microdollar budget reservation
-- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` — *(Planned Day 4, server-only)* Persistent storage
-- `RESEND_API_KEY`, `RESEND_FROM_EMAIL` — *(Planned Day 4, server-only)* Transactional report email
+- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` — *(Server-only)* PostgreSQL persistence (`reports` and `leads`)
+- `RESEND_API_KEY`, `RESEND_FROM_EMAIL` — *(Server-only)* Transactional report email delivery
+
+See [docs/INTEGRATION_SETUP.md](./docs/INTEGRATION_SETUP.md) for Supabase SQL migration, RLS policies, and Resend sender-domain setup steps.
 
 ### 4. Deployment Approach
 
@@ -86,7 +93,8 @@ The application is designed for zero-configuration deployment on **Vercel** from
 - [MODEL_TIERS.md](./MODEL_TIERS.md) — Task-specific model quality tiers and benchmark citations
 - [LANDING_COPY.md](./LANDING_COPY.md) — Landing page copy and FAQ specification
 - [PROMPTS.md](./PROMPTS.md) — Plain-English extraction system prompt, strict JSON schema, and budget cap design
-- [TESTS.md](./TESTS.md) — Complete test inventory (39 automated tests) and execution guide
+- [TESTS.md](./TESTS.md) — Complete test inventory (58 automated tests) and execution guide
+- [docs/INTEGRATION_SETUP.md](./docs/INTEGRATION_SETUP.md) — Supabase SQL migrations, RLS, Resend domain & rate-limit setup guide
 - [BUILD_LOG.md](./BUILD_LOG.md) — Daily engineering log
 - [docs/REQUIREMENTS.md](./docs/REQUIREMENTS.md) — Official assignment requirements & Day 1–6 tracker
 - [docs/CUSTOMER_INTERVIEW_GUIDE.md](./docs/CUSTOMER_INTERVIEW_GUIDE.md) — Neutral discovery interview guide

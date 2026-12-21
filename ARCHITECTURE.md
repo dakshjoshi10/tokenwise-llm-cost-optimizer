@@ -1,7 +1,7 @@
 # TokenWise — System Architecture
 
 **Product:** TokenWise (By Meterline)  
-**Status:** Day 3 Checkpoint (2026-12-20) — Landing page, `/optimizer` multi-workload calculator, deterministic 5-lever cost engine, Recharts results dashboard, validated `POST /api/intake` Groq route + atomic Redis Lua `$5/day` spend guard are implemented and verified by 39 automated tests; Supabase lead/report persistence, Resend transactional email, public `/report/[id]` routes, and Vercel production deployment are planned for Days 4–6.
+**Status:** Day 4 Complete (2026-12-21) — All six mandatory MVP features are implemented cleanly: landing page (`/`), persistent multi-workload optimizer (`/optimizer`), deterministic 5-lever cost engine, live Groq + Upstash Redis plain-English intake (`POST /api/intake`), Recharts results dashboard, Supabase PostgreSQL migrations + RLS (`supabase/migrations/20261221_001_reports_and_leads.sql`), server-side report creation (`POST /api/reports`), threshold-aware lead capture + Resend transactional email (`POST /api/leads`), PII-stripped public reports (`/report/[id]`), and dynamic `next/og` social cards (`/report/[id]/opengraph-image`). Verified by 58 passing automated tests; live Supabase and Resend API calls await runtime credentials in `.env.local`.
 
 ---
 
@@ -11,22 +11,22 @@ TokenWise is a free, no-login LLM Cost Optimization and Intelligence Platform bu
 
 ---
 
-## 2. Implemented vs. Planned Boundary
+## 2. Implemented vs. Pending Credentials Boundary
 
-| Layer / Capability | Current Status (2026-12-20) | Target / Verification |
+| Layer / Capability | Current Status (2026-12-21) | Target / Verification |
 | :--- | :--- | :--- |
-| Next.js App Router shell, landing page (`/`) | **Implemented & verified** | Chrome QA + Vitest |
-| Typed provider pricing catalog (`src/lib/pricing/catalog.ts`) | **Implemented & verified** | Live audited `2026-12-18` + Zod tests |
-| Multi-line structured workload form + versioned `localStorage` persistence | **Implemented & verified** | `OptimizerWorkspace` + reload QA |
-| Deterministic cost engine (`src/lib/optimization/`, 5 non-overlapping levers) | **Implemented & verified** | 15 unit tests (`tests/cost-engine.test.ts`) |
-| Plain-English AI intake API (`/api/intake`, `intake-service.ts`, `budget-guard.ts`) | **Implemented (awaiting live keys)** | Fails closed `503` without keys; 13 mocked tests |
-| Results dashboard, Recharts charts, >$1k / <$50 threshold messaging | **Implemented & verified** | UI tests + `320px–1440px` mobile QA |
-| Lead capture, Supabase storage, Resend transactional email | **Planned** | Day 4 |
-| Public `/report/[id]` route + dynamic Open Graph image (`next/og`) | **Planned** | Day 4 |
+| Next.js App Router shell, landing page (`/`) | **Implemented & live verified** | Chrome QA + Vitest |
+| Typed provider pricing catalog (`src/lib/pricing/catalog.ts`) | **Implemented & live verified** | Live audited `2026-12-18` + Zod tests |
+| Multi-line structured workload form + versioned `localStorage` persistence | **Implemented & live verified** | `OptimizerWorkspace` + reload QA |
+| Deterministic cost engine (`src/lib/optimization/`, 5 non-overlapping levers) | **Implemented & live verified** | 16 unit tests (`tests/cost-engine.test.ts`) |
+| Plain-English AI intake API (`POST /api/intake`, Groq + Upstash Redis) | **Implemented & live verified** | Live Groq + live Upstash QA + 15 tests |
+| Results dashboard, Recharts charts, threshold CTAs (`$0/$49.99/$50/$1k`) | **Implemented & live verified** | Chrome `320px–1440px` QA + tests |
+| Report persistence, lead capture & Resend email (`POST /api/reports`, `POST /api/leads`) | **Implemented; awaiting live Supabase/Resend creds** | Fails closed `503` without DB creds; 12 unit tests + browser validation QA |
+| Public `/report/[id]` + dynamic `next/og` `/report/[id]/opengraph-image` | **Implemented; awaiting live Supabase creds** | Live `1200x630` PNG verification + metadata/privacy tests |
 
 ---
 
-## 3. System Architecture (Implemented + Planned)
+## 3. System Architecture (All Six MVP Features)
 
 ```mermaid
 flowchart TD
@@ -34,25 +34,27 @@ flowchart TD
     Visitor -->|"GET /optimizer"| Optimizer["Optimizer Workspace (/optimizer)"]
 
     Optimizer -->|"1. Plain-English text"| IntakeAPI["POST /api/intake (intake-service.ts)"]
-    IntakeAPI -->|"2a. Check missing creds"| MissingCreds["503 AI_SERVICE_UNAVAILABLE -> Manual Fallback"]
-    IntakeAPI -->|"2b. SHA-256 IP Rate Limit + Concurrency Lease + Lua Reserve ($5/day UTC key)"| Redis["Upstash Redis (budget-guard.ts)"]
-    Redis -->|"Cap exceeded or rate-limited"| Fallback["429 Cap/Rate-Limit -> Manual Form Fallback"]
-    Redis -->|"Budget reserved"| Groq["Groq API (openai/gpt-oss-20b strict json_schema, 8s Timeout)"]
-    Groq -->|"Timeout / Invalid JSON"| Fallback
+    IntakeAPI -->|"2a. Missing creds / outage"| Fallback["503/504/429 -> Manual Form Fallback"]
+    IntakeAPI -->|"2b. SHA-256 IP RPM + Concurrency + Lua Reserve ($5/day UTC key)"| Redis["Upstash Redis REST Lua (budget-guard.ts)"]
+    Redis -->|"Cap exceeded or rate-limited"| Fallback
+    Redis -->|"Budget reserved"| Groq["Groq API (openai/gpt-oss-20b, 8s Timeout)"]
     Groq -->|"3. Validated by Zod + Reconcile Usage"| ReviewUI["AiIntakePanel: User Reviews Explicit/Inferred/Missing"]
 
     Optimizer -->|"Manual input or confirmed drafts"| CostEngine["Deterministic Cost Engine (src/lib/optimization/)"]
     PricingCatalog["Pricing Catalog & MODEL_TIERS matrix"] --> CostEngine
 
-    CostEngine -->|"4. Instant Results (No Email Wall)"| ResultsUI["ResultsDashboard & SavingsCharts (Recharts)"]
-    ResultsUI -->|"5. Optional Save / Lead Capture (Planned Day 4)"| LeadAPI["POST /api/reports (Planned)"]
-    LeadAPI -->|"IP Rate Limit"| Redis
-    LeadAPI -->|"Store report + lead PII"| Postgres["Supabase PostgreSQL (Planned)"]
-    LeadAPI -->|"Send report link"| Resend["Resend Transactional Email (Planned)"]
+    CostEngine -->|"4. Instant Results (No Email Wall)"| ResultsUI["ResultsDashboard, Threshold CTA, Share & Lead Capture"]
+    ResultsUI -->|"5a. Share link"| ReportAPI["POST /api/reports (Server Recalculation + Allowlist Sanitizer)"]
+    ResultsUI -->|"5b. Optional Lead Capture"| LeadAPI["POST /api/leads (Server Recalculation + Dedup + Retry)"]
+    ReportAPI -->|"IP RPM (10/min)"| Redis
+    LeadAPI -->|"IP RPM (5/min) + Email Hour Limit (5/hr)"| Redis
+    ReportAPI -->|"Store sanitized snapshot"| Postgres["Supabase PostgreSQL (RLS Fail-Closed)"]
+    LeadAPI -->|"Store private lead + email status"| Postgres
+    LeadAPI -->|"Accept/Retry Email"| Resend["Resend Transactional Email"]
 
-    Visitor -->|"GET /report/[id] (Planned Day 4)"| PublicReport["Public Shareable Report (PII Stripped)"]
-    PublicReport -->|"Read non-PII columns"| Postgres
-    PublicReport -->|"GET /report/[id]/opengraph-image"| OG["Dynamic OG Image (next/og)"]
+    Visitor -->|"GET /report/[id]"| PublicReport["Public Shareable Report (Sanitized Projection Only)"]
+    PublicReport -->|"Read sanitized_report ONLY (service_role server-side)"| Postgres
+    PublicReport -->|"GET /report/[id]/opengraph-image"| OG["Dynamic 1200x630 PNG (next/og)"]
 ```
 
 ---
@@ -87,48 +89,27 @@ flowchart TD
 
 ---
 
-## 7. Proposed Database Structure (Planned Day 4 — Supabase PostgreSQL)
+## 7. Database Structure (`supabase/migrations/20261221_001_reports_and_leads.sql`)
 
-Two normalized tables keep public report reads cleanly separated from lead PII:
-
-```sql
--- Publicly shareable workload & calculation snapshot (no PII)
-CREATE TABLE reports (
-  id TEXT PRIMARY KEY, -- 10-char nanoid / slug
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  workload_lines JSONB NOT NULL,
-  results_summary JSONB NOT NULL, -- currentSpend, optimizedSpend, annualSavings, leverBreakdown
-  pricing_snapshot_date DATE NOT NULL
-);
-
--- Private lead capture table (never exposed to public /report/[id] queries)
-CREATE TABLE leads (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  report_id TEXT NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
-  email TEXT NOT NULL,
-  company_name TEXT,
-  role TEXT,
-  spend_band TEXT,
-  alert_only BOOLEAN NOT NULL DEFAULT FALSE, -- true for <$50/mo price-drop alerts
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-```
+Two normalized PostgreSQL tables isolate immutable public snapshots from private lead records:
+- **`public.reports`**: Stores `id` (UUID PK), cryptographic `public_id` (`12–32` chars URL-safe), `visibility` (`public | private | revoked`), optional `expires_at`, `pricing_catalog_version`, `pricing_verified_date`, nonnegative financial totals, `threshold_tier`, allowlist-sanitized `sanitized_report` JSONB, and `idempotency_hash`.
+- **`public.leads`**: Stores private `id` (UUID PK), `report_id` FK (`ON DELETE CASCADE`), `name`, `email`, `company_name`, `role`, `monthly_spend_band`, `requested_action`, `consent_accepted`, `email_status` (`pending | accepted | failed`), `email_provider_id`, `email_error`, `created_at`, `updated_at`, and `UNIQUE (report_id, email, requested_action)` to support idempotent email retries without duplicate lead rows.
 
 ---
 
-## 8. Proposed Report Privacy Model
+## 8. Implemented Report Privacy & RLS Model
 
-- Public URLs (`/report/[id]`) query **only** the `reports` table via a server component or minimal projection DTO.
-- `email`, `company_name`, `role`, and `spend_band` reside solely in `leads`, protected by Supabase Row Level Security (RLS enabled with no `anon` read policy; writes and reads occur through server-side routes using `SUPABASE_SERVICE_ROLE_KEY`).
-- Dynamic Open Graph images (`/report/[id]/opengraph-image`) render only aggregate savings, model names, and volume context—never company names or email addresses.
+- Both `public.reports` and `public.leads` enable PostgreSQL Row Level Security (`ENABLE ROW LEVEL SECURITY`) with `REVOKE ALL ON ... FROM anon, authenticated` and zero permissive client policies.
+- Privileged reads/writes use `SUPABASE_SERVICE_ROLE_KEY` exclusively inside server modules (`src/lib/db/repository.ts`).
+- `sanitizeReportForPublic` (`src/lib/reports/sanitize.ts`) enforces an explicit allowlist DTO replacing user-entered workload names with generic task labels (`Workload 1 — Chat`), guaranteeing emails, company names, and proprietary workload names never reach `/report/[id]` or `/report/[id]/opengraph-image`.
 
 ---
 
-## 9. Proposed Transactional Email Flow (Planned Day 4)
+## 9. Implemented Transactional Email Flow (`src/lib/leads/lead-service.ts` & `src/lib/email/`)
 
-1. User submits email (+ optional company, role, spend band) on the results view.
-2. `POST /api/reports` validates payload with Zod, enforces IP rate limit, inserts into `reports` and `leads`, and dispatches an email via Resend containing the unique report link (`https://<domain>/report/[id]`) and a summary of top savings levers.
-3. If Resend fails transiently, the saved report URL is still returned directly in the UI with a clear notice so the user never loses their report.
+1. User submits optional lead capture form after seeing results; `POST /api/leads` enforces body size (`<=32KB`), Zod schema validation (`CreateLeadRequestSchema`), fail-closed IP rate limits (`5/min`), and `5/hr` email caps via Upstash Redis.
+2. Associated report is verified by `reportPublicId` or recalculated cleanly server-side from validated `workloads` + `assumptions` (with orphan report cleanup on lead insert error).
+3. Lead row persists **before** calling Resend with an 8-second timeout and scoped `Idempotency-Key`; HTML emails escape user strings via `escapeHtml()` and omit tracking pixels. Failed deliveries store `email_status = 'failed'` so users can trigger a controlled retry without duplicating leads.
 
 ---
 
@@ -136,7 +117,7 @@ CREATE TABLE leads (
 
 ### A. Per-IP Rate Limiting & Concurrency
 - **Intake endpoint (`POST /api/intake`):** Upstash Redis fixed-minute counter (`tokenwise:rl:ip:<sha256_prefix>:<minute>`, default **6 requests/minute/IP**), max prompt length **3,000 characters**, and distributed concurrency lease (`maxConcurrent = 5`).
-- **Lead/Report endpoint (`POST /api/reports`, Planned Day 4):** Sliding window limit + honeypot check to block automated spam.
+- **Report & Lead endpoints (`POST /api/reports`, `POST /api/leads`):** Namespaced Redis counters (`tokenwise:rl:reports:` at **10 req/min/IP**, `tokenwise:rl:leads:` at **5 req/min/IP**, and `tokenwise:rl:email:` at **5 emails/hr/IP**), failing closed (`503`) if Redis is unavailable without blocking local optimization math.
 
 ### B. Atomic Daily LLM Spend Cap (`<= $5.00/day`) Under Concurrency
 A naive read-then-increment check allows concurrent requests to race past the $5.00 ceiling. In `src/lib/ai/budget-guard.ts`, an atomic Upstash Redis Lua script executes in integer microdollars (`1 USD = 1,000,000`, cap clamped `<= 5,000,000`) against UTC-dated keys (`tokenwise:llm:budget:YYYY-MM-DD`, 26-hour TTL):
@@ -173,8 +154,9 @@ At 10,000 reports/day (~7 requests/minute average, ~30–50 requests/minute peak
 
 ---
 
-## 14. Known Limitations & Unresolved Decisions (As of 2026-12-20)
+## 14. Known Limitations & Unresolved Decisions (As of 2026-12-21)
 
 1. **Provider Catalog Ambiguities:** DeepSeek lists only two active text models (`deepseek-v4-pro` and `deepseek-flash`) and no native Batch API; Groq's Meta Llama models moved to Enterprise/Contact Sales, leaving two GA self-serve models (`gpt-oss-120b` and `gpt-oss-20b`), so Together AI (`Kimi-K3.1-Pro`, `Muse-Glimmer-30B`, `GLM-5.3-Flash`) provides full 3-tier GA open-weight coverage.
-2. **Unscored Models on Public Leaderboards:** `gemini-3.8-flash`, `ministral-3-3b-25-12`, and `openai/gpt-oss-20b` lack AA Intelligence Index v5 scores in the 2026-12-18 leaderboard snapshot, and `lmarena.ai/leaderboard` returned HTTP 403 to direct scripted access; `model-tiers.ts` marks these `[D]` Provisional and displays trace-validation caveats in results.
-3. **External Runtime Provisioning Pending:** `GROQ_API_KEY`, `UPSTASH_REDIS_*`, `SUPABASE_*`, and `RESEND_*` credentials are not yet populated locally; live AI intake fails closed safely (`503`) until runtime credentials are configured, while manual workload modeling, deterministic optimization, and results visualization run fully offline.
+2. **Unscored Models on Public Leaderboards:** `gemini-3.8-flash`, `ministral-3-3b-25-12`, and `openai/gpt-oss-20b` lack AA Intelligence Index v5 scores in the 2026-12-18 leaderboard snapshot, and `lmarena.ai/leaderboard` returned HTTP 403 to direct scripted access; `model-selection.ts` and `routing.ts` exclude unscored `[D]` models from automated primary recommendations and routing.
+3. **Supabase & Resend Runtime Credentials Pending:** `GROQ_API_KEY` and `UPSTASH_REDIS_*` are live-verified in `.env.local`; `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, and `RESEND_FROM_EMAIL` remain unconfigured locally, so `/api/reports`, `/api/leads`, and live DB report lookups fail closed cleanly with `503` while local analysis runs offline.
+4. **Local Social Preview Links:** Generating share links locally produces `http://localhost:3000/report/[id]`; external Facebook/X/LinkedIn crawlers can only verify Open Graph tags once deployed to Vercel on a public HTTPS origin.

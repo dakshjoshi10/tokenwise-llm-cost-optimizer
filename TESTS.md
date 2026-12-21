@@ -1,8 +1,8 @@
 # TokenWise — Automated Test Suite & Verification Guide
 
-**Last Updated:** 2026-12-20  
+**Last Updated:** 2026-12-21  
 **Framework:** Vitest v5.1.2 (`jsdom` + `@testing-library/react`)  
-**Total Automated Coverage:** 6 test files · 42 passing tests (exceeds the assignment minimum of 8 tests: >= 5 cost engine + >= 2 LLM output validation)
+**Total Automated Coverage:** 9 test files · 58 passing tests (exceeds the assignment minimum of 8 tests: >= 5 cost engine + >= 2 LLM output validation)
 
 ---
 
@@ -76,9 +76,31 @@ Verifies hero copy constraints, illustrative label honesty, 5 FAQ items, and zer
 ### 6. `tests/sample-report.test.ts` (1 test)
 Verifies arithmetic reconciliation of the landing-page illustrative hero report (`$1,620 -> $252.50 -> $202.00`).
 
+### 7. `tests/reports-and-privacy.test.ts` (6 tests — Feature 5 & Feature 6: Persistence & Sanitization)
+1. Server-side deterministic recalculation + cryptographic URL-safe `publicId` generation (`POST /api/reports`).
+2. Rejects manipulated client financial totals (`400 INVALID_REQUEST`) and invalid models.
+3. Supports idempotent report creation via `idempotencyKey`.
+4. Proves PII & confidential text stripping (`email`, `name`, `companyName`, proprietary workload names, internal DB UUIDs) across public snapshots, social metadata, and `og-card` JSX.
+5. Handles invalid IDs, missing reports, expired timestamps, revoked visibility, and unreachable databases cleanly.
+6. Verifies fail-closed `503` when Redis or Supabase credentials are absent.
+
+### 8. `tests/leads-email-og.test.ts` (7 tests — Feature 5 & Feature 6: Lead Capture, Thresholds, Email & OG PNGs)
+1. Verifies exact CTA threshold boundaries (`$0`, `$49.99`, `$50`, `$1,000`, `$1,000.01`).
+2. End-to-end mocked persistence + Resend acceptance + duplicate email suppression.
+3. Preserves lead & report on Resend failure and verifies controlled retry without duplicating lead rows.
+4. Verifies honest `emailStatus: "failed"` when Resend is unconfigured and orphan report rollback on DB error.
+5. Verifies email validation, HTML XSS escaping, no tracking pixels, and per-IP rate limiting (`429`).
+6. Verifies unique report-specific titles, canonical URLs, `openGraph.images`, and `twitter.card: summary_large_image`.
+7. Renders real `1200x630` PNG bytes via `next/og` `ImageResponse` checking PNG signature and dimensions.
+
+### 9. `tests/public-report-ui.test.tsx` (3 tests — Public Report, Share & Lead Capture Components)
+1. Verifies read-only `<PublicReportView />` strips custom workload names to generic task labels (`Workload 1 — Chat`).
+2. Verifies `<LeadCaptureCard />` submission (including empty optional spend band), failed-email notice, and controlled retry button.
+3. Verifies `<ShareReportCard />` calls `POST /api/reports` and invokes `onReportSaved` with public URL metadata.
+
 ---
 
-### Live Integration Verification (Executed 2026-12-20)
-In addition to the 42 deterministic Vitest unit/component checks (mocked in CI so zero paid credits run on push), live integration checks were executed locally against `.env.local` credentials:
-- **Upstash Redis REST (`meet-sawfly-193325.upstash.io`):** Verified `PING`, atomic Lua reservation + usage reconciliation, concurrent 6-request race (`2` allowed, `4` blocked at cap), `$5.00` cap exhaustion block, IP RPM limit, concurrency lease acquire/release, UTC midnight date rollover keys, timeout non-refund retention, and fail-closed `503` on broken Redis host using isolated `tokenwise:test:audit:*` keys cleaned up after execution.
-- **Browser Live AI Flow (`http://localhost:3000/optimizer`):** Verified `GET /api/intake -> aiEnabled: true`, live multi-workload & single-workload extraction via Groq `openai/gpt-oss-20b`, explicit/inferred/missing review UI completion, deterministic calculation, and `390px` mobile layout with 0 console/runtime errors.
+### Live Integration Verification (Executed 2026-12-20 & 2026-12-21)
+In addition to the 58 deterministic Vitest checks (mocked in CI so zero paid/external calls run on push), live checks were executed locally:
+- **Upstash Redis REST (`meet-sawfly-193325.upstash.io`, 2026-12-20):** Verified `PING`, atomic Lua reservation + usage reconciliation, concurrent 6-request race (`2` allowed / `4` blocked), `$5.00` cap exhaustion block, IP RPM limit, concurrency lease, UTC midnight rollover, timeout non-refund retention, and fail-closed `503`.
+- **Browser Live AI & Day 4 UI QA (`http://localhost:3000`, 2026-12-20 & 2026-12-21):** Verified `GET /api/intake -> aiEnabled: true`, live Groq extraction -> review -> cost engine -> results dashboard -> inline lead validation -> fail-closed `503` when Supabase is unconfigured -> `/report/[id]` unavailable fallback -> live `GET /report/sampleReport1234/opengraph-image` (`200`, `image/png`, `1200x630`), zero console/JS errors, zero horizontal overflow across `320px–1440px`, and distinct `1200x630` PNG rendering for `$85.50/mo` vs `$2,156/mo` reports.
