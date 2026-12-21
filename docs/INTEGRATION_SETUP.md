@@ -55,13 +55,16 @@ Copy `.env.example` to `.env.local` for local development and configure identica
 
 ---
 
-## 5. Rate Limits Across Endpoints (Upstash Redis)
+## 5. Rate Limits & Idempotency Locks Across Endpoints (Upstash Redis)
 
 All rate-limit counters reuse the existing Upstash Redis REST instance (`src/lib/ai/budget-guard.ts`) in distinct namespaces so they never interfere with the `$5/day` LLM spend key (`tokenwise:llm:budget:YYYY-MM-DD`):
 
-| Endpoint | Redis Key Namespace | Default Limit | Failure Mode When Redis Unavailable |
+| Control | Redis Key Namespace | Default Limit | Failure Mode When Redis Unavailable |
 | :--- | :--- | :--- | :--- |
 | `POST /api/intake` | `tokenwise:rl:ip:<ipHash>:<minute>` | `6 req/min/IP`, `maxConcurrent = 5`, `$5/day` cap | Fail-closed `503` (manual calculator works offline) |
 | `POST /api/reports` | `tokenwise:rl:reports:<ipHash>:<minute>` | `10 req/min/IP` | Fail-closed `503` (local calculation remains visible) |
 | `POST /api/leads` | `tokenwise:rl:leads:<ipHash>:<minute>` | `5 req/min/IP` | Fail-closed `503` |
-| Email send via `/api/leads` | `tokenwise:rl:email:<ipHash>:<hour>` | `5 emails/hour/IP` | Preserves report/lead cleanly, sets `emailStatus: 'failed'` |
+| Concurrent email lock | `tokenwise:lock:email:<leadId>` | `maxConcurrent = 1`, `30s` TTL | Returns `503` before sending; preserves saved report & lead |
+| Email IP limit | `tokenwise:rl:email:<ipHash>:<hour>` | `5 emails/hour/IP` | Preserves report/lead cleanly, sets `emailStatus: 'failed'` |
+| Email recipient limit | `tokenwise:rl:email:recipient:<emailHash>:<hour>` | `3 emails/hour/recipient` | Preserves report/lead cleanly, sets `emailStatus: 'failed'` |
+| Email global daily cap | `tokenwise:rl:email:global:<utcDate>` | `80 emails/UTC day` | Preserves report/lead cleanly, sets `emailStatus: 'failed'` |
