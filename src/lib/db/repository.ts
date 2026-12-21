@@ -82,7 +82,7 @@ export interface ReportAndLeadRepository {
   findReportInternalByPublicId(
     publicId: string,
   ): Promise<{ id: string; sanitizedReport: SanitizedPublicReport } | null>;
-  deleteReportById(reportId: string): Promise<void>;
+  deleteReportIfOrphaned(reportId: string): Promise<boolean>;
   upsertLeadForReport(input: UpsertLeadInput): Promise<{
     lead: StoredLeadRecord;
     alreadyAccepted: boolean;
@@ -190,6 +190,25 @@ export function createSupabaseRepository(
         .single<DbReportRow>();
 
       if (error || !data) {
+        if (error?.code === "23505" && input.idempotencyHash) {
+          const { data: raceHit } = await client
+            .from("reports")
+            .select(
+              "id, public_id, created_at, expires_at, visibility, sanitized_report",
+            )
+            .eq("idempotency_hash", input.idempotencyHash)
+            .maybeSingle<DbReportRow>();
+          if (raceHit) {
+            return {
+              id: raceHit.id,
+              publicId: raceHit.public_id,
+              createdAt: raceHit.created_at,
+              expiresAt: raceHit.expires_at,
+              visibility: raceHit.visibility,
+              sanitizedReport: raceHit.sanitized_report,
+            };
+          }
+        }
         throw new Error("Unable to persist report snapshot");
       }
 
@@ -243,8 +262,23 @@ export function createSupabaseRepository(
       return { id: data.id, sanitizedReport: data.sanitized_report };
     },
 
-    async deleteReportById(reportId) {
-      await client.from("reports").delete().eq("id", reportId);
+    async deleteReportIfOrphaned(reportId) {
+      // Never delete a report if any concurrent request already attached a lead
+      // (prevents ON DELETE CASCADE from dropping leads on rollback).
+      const { count, error: countError } = await client
+        .from("leads")
+        .select("id", { count: "exact", head: true })
+        .eq("report_id", reportId);
+
+      if (countError || (count ?? 0) > 0) {
+        return false;
+      }
+
+      const { error: deleteError } = await client
+        .from("reports")
+        .delete()
+        .eq("id", reportId);
+      return !deleteError;
     },
 
     async upsertLeadForReport(input) {
@@ -301,6 +335,32 @@ export function createSupabaseRepository(
         .single<DbLeadRow>();
 
       if (insertErr || !inserted) {
+        if (insertErr?.code === "23505") {
+          const { data: raceExisting } = await client
+            .from("leads")
+            .select(
+              "id, report_id, email, requested_action, email_status, email_provider_id, email_error, created_at",
+            )
+            .eq("report_id", input.reportId)
+            .eq("email", input.email)
+            .eq("requested_action", input.requestedAction)
+            .maybeSingle<DbLeadRow>();
+          if (raceExisting) {
+            return {
+              lead: {
+                id: raceExisting.id,
+                reportId: raceExisting.report_id,
+                email: raceExisting.email,
+                requestedAction: raceExisting.requested_action,
+                emailStatus: raceExisting.email_status,
+                emailProviderId: raceExisting.email_provider_id,
+                emailError: raceExisting.email_error,
+                createdAt: raceExisting.created_at,
+              },
+              alreadyAccepted: raceExisting.email_status === "accepted",
+            };
+          }
+        }
         throw new Error("Unable to persist lead record");
       }
 
@@ -406,12 +466,17 @@ export function createInMemoryTestRepository(): ReportAndLeadRepository & {
       return { id: record.id, sanitizedReport: record.sanitizedReport };
     },
 
-    async deleteReportById(reportId) {
-      const record = reportsById.get(reportId);
-      if (record) {
-        reportsByPublicId.delete(record.publicId);
-        reportsById.delete(reportId);
+    async deleteReportIfOrphaned(reportId) {
+      for (const lead of leadsById.values()) {
+        if (lead.reportId === reportId) {
+          return false;
+        }
       }
+      const record = reportsById.get(reportId);
+      if (!record) return false;
+      reportsByPublicId.delete(record.publicId);
+      reportsById.delete(reportId);
+      return true;
     },
 
     async upsertLeadForReport(input) {

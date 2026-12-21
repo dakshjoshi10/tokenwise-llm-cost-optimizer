@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   type AtomicRedisStore,
   createUpstashRedisStore,
+  getUtcDateKey,
   hashClientIp,
 } from "@/lib/ai/budget-guard";
 import {
@@ -30,6 +31,8 @@ import { CreateLeadRequestSchema } from "@/lib/validation/lead";
 export const MAX_LEAD_BODY_BYTES = 32_768;
 export const LEAD_IP_RPM_LIMIT = 5;
 export const EMAIL_IP_RPH_LIMIT = 5;
+export const EMAIL_RECIPIENT_RPH_LIMIT = 3;
+export const EMAIL_GLOBAL_RPD_LIMIT = 80;
 
 export interface LeadRouteDeps {
   repository?: ReportAndLeadRepository | null;
@@ -279,7 +282,7 @@ export async function handleCreateLeadPost(
     });
   } catch {
     if (createdReportInline) {
-      await repository.deleteReportById(reportInternalId).catch(() => {});
+      await repository.deleteReportIfOrphaned(reportInternalId).catch(() => {});
     }
     return NextResponse.json(
       {
@@ -335,22 +338,157 @@ export async function handleCreateLeadPost(
     );
   }
 
-  const emailRph =
-    Number(env.EMAIL_IP_RPH_LIMIT ?? EMAIL_IP_RPH_LIMIT) || EMAIL_IP_RPH_LIMIT;
+  const emailLockKey = `tokenwise:lock:email:${leadResult.lead.id}`;
+  let lockAcquired = false;
   try {
-    const emailRl = await redisStore.checkRateLimit({
-      key: `tokenwise:rl:email:${ipHash}:${hourBucket}`,
-      limit: emailRph,
-      windowSeconds: 3660,
+    const lock = await redisStore.acquireConcurrency({
+      key: emailLockKey,
+      maxConcurrent: 1,
+      ttlSeconds: 30,
     });
-    if (!emailRl.allowed) {
+    lockAcquired = lock.acquired;
+  } catch {
+    return NextResponse.json(
+      {
+        leadSaved: true,
+        duplicateSuppressed: false,
+        emailStatus: leadResult.lead.emailStatus,
+        providerMessageId: leadResult.lead.emailProviderId,
+        reportPublicId: publicId,
+        shareUrl,
+        isLocalOrigin: isLocalOrigin(origin),
+        message:
+          "Your report is saved, but concurrent email lock verification failed safely. Access your report directly below or retry shortly.",
+      },
+      { status: 503 },
+    );
+  }
+
+  if (!lockAcquired) {
+    return NextResponse.json(
+      {
+        leadSaved: true,
+        duplicateSuppressed: true,
+        emailStatus: leadResult.lead.emailStatus,
+        providerMessageId: leadResult.lead.emailProviderId,
+        reportPublicId: publicId,
+        shareUrl,
+        isLocalOrigin: isLocalOrigin(origin),
+        message:
+          "Your report request is already being processed. Opening your shareable report link below.",
+      },
+      { status: 200 },
+    );
+  }
+
+  try {
+    const emailRph =
+      Number(env.EMAIL_IP_RPH_LIMIT ?? EMAIL_IP_RPH_LIMIT) ||
+      EMAIL_IP_RPH_LIMIT;
+    const recipientRph =
+      Number(env.EMAIL_RECIPIENT_RPH_LIMIT ?? EMAIL_RECIPIENT_RPH_LIMIT) ||
+      EMAIL_RECIPIENT_RPH_LIMIT;
+    const globalRpd =
+      Number(env.EMAIL_GLOBAL_RPD_LIMIT ?? EMAIL_GLOBAL_RPD_LIMIT) ||
+      EMAIL_GLOBAL_RPD_LIMIT;
+    const recipientHash = hashClientIp(parsed.data.email);
+    const utcDate = getUtcDateKey(currentNow);
+
+    try {
+      const emailRl = await redisStore.checkRateLimit({
+        key: `tokenwise:rl:email:${ipHash}:${hourBucket}`,
+        limit: emailRph,
+        windowSeconds: 3660,
+      });
+      if (!emailRl.allowed) {
+        await repository
+          .updateLeadEmailStatus(leadResult.lead.id, {
+            emailStatus: "failed",
+            emailError: "Hourly email delivery cap reached for this IP address.",
+          })
+          .catch(() => {});
+
+        return NextResponse.json(
+          {
+            leadSaved: true,
+            duplicateSuppressed: false,
+            emailStatus: "failed",
+            providerMessageId: null,
+            reportPublicId: publicId,
+            shareUrl,
+            isLocalOrigin: isLocalOrigin(origin),
+            message:
+              "Your report is saved, but hourly email limit for your connection was reached. Access your report directly below or retry later.",
+          },
+          { status: 429 },
+        );
+      }
+
+      const recipientRl = await redisStore.checkRateLimit({
+        key: `tokenwise:rl:email:recipient:${recipientHash}:${hourBucket}`,
+        limit: recipientRph,
+        windowSeconds: 3660,
+      });
+      if (!recipientRl.allowed) {
+        await repository
+          .updateLeadEmailStatus(leadResult.lead.id, {
+            emailStatus: "failed",
+            emailError:
+              "Hourly email delivery cap reached for this recipient address.",
+          })
+          .catch(() => {});
+
+        return NextResponse.json(
+          {
+            leadSaved: true,
+            duplicateSuppressed: false,
+            emailStatus: "failed",
+            providerMessageId: null,
+            reportPublicId: publicId,
+            shareUrl,
+            isLocalOrigin: isLocalOrigin(origin),
+            message:
+              "Your report is saved, but too many emails were requested for this recipient address this hour. Open your report link directly below.",
+          },
+          { status: 429 },
+        );
+      }
+
+      const globalRl = await redisStore.checkRateLimit({
+        key: `tokenwise:rl:email:global:${utcDate}`,
+        limit: globalRpd,
+        windowSeconds: 25 * 60 * 60,
+      });
+      if (!globalRl.allowed) {
+        await repository
+          .updateLeadEmailStatus(leadResult.lead.id, {
+            emailStatus: "failed",
+            emailError: "Global daily transactional email quota reached.",
+          })
+          .catch(() => {});
+
+        return NextResponse.json(
+          {
+            leadSaved: true,
+            duplicateSuppressed: false,
+            emailStatus: "failed",
+            providerMessageId: null,
+            reportPublicId: publicId,
+            shareUrl,
+            isLocalOrigin: isLocalOrigin(origin),
+            message:
+              "Your report is saved, but daily system email capacity was reached. Open your report link directly below.",
+          },
+          { status: 429 },
+        );
+      }
+    } catch {
       await repository
         .updateLeadEmailStatus(leadResult.lead.id, {
           emailStatus: "failed",
-          emailError: "Hourly email delivery cap reached for this IP address.",
+          emailError: "Unable to verify email rate limit safely.",
         })
         .catch(() => {});
-
       return NextResponse.json(
         {
           leadSaved: true,
@@ -361,65 +499,46 @@ export async function handleCreateLeadPost(
           shareUrl,
           isLocalOrigin: isLocalOrigin(origin),
           message:
-            "Your report is saved, but hourly email limit for your connection was reached. Access your report directly below or retry later.",
+            "Your report is saved, but email delivery could not be verified safely.",
         },
-        { status: 429 },
+        { status: 503 },
       );
     }
-  } catch {
+
+    const sendResult = await emailSender.sendReportEmail({
+      to: parsed.data.email,
+      recipientName: parsed.data.name || null,
+      report: sanitizedReport,
+      reportUrl: shareUrl,
+      requestedAction: parsed.data.requestedAction,
+      idempotencyKey: `lead:${leadResult.lead.id}:${minuteBucket}`,
+    });
+
     await repository
       .updateLeadEmailStatus(leadResult.lead.id, {
-        emailStatus: "failed",
-        emailError: "Unable to verify email rate limit safely.",
+        emailStatus: sendResult.status,
+        emailProviderId: sendResult.providerMessageId,
+        emailError: sendResult.errorMessage,
       })
       .catch(() => {});
+
     return NextResponse.json(
       {
         leadSaved: true,
         duplicateSuppressed: false,
-        emailStatus: "failed",
-        providerMessageId: null,
+        emailStatus: sendResult.status,
+        providerMessageId: sendResult.providerMessageId,
         reportPublicId: publicId,
         shareUrl,
         isLocalOrigin: isLocalOrigin(origin),
         message:
-          "Your report is saved, but email delivery could not be verified safely.",
+          sendResult.status === "accepted"
+            ? "Report saved and email accepted by Resend for delivery (inbox arrival depends on recipient mail servers and verified sender domains)."
+            : `Report saved, but email delivery failed (${sendResult.errorMessage ?? "provider rejection"}). You can open the report link directly or retry email delivery.`,
       },
-      { status: 503 },
+      { status: 201 },
     );
+  } finally {
+    await redisStore.releaseConcurrency({ key: emailLockKey }).catch(() => {});
   }
-
-  const sendResult = await emailSender.sendReportEmail({
-    to: parsed.data.email,
-    recipientName: parsed.data.name || null,
-    report: sanitizedReport,
-    reportUrl: shareUrl,
-    requestedAction: parsed.data.requestedAction,
-    idempotencyKey: `lead:${leadResult.lead.id}:${minuteBucket}`,
-  });
-
-  await repository
-    .updateLeadEmailStatus(leadResult.lead.id, {
-      emailStatus: sendResult.status,
-      emailProviderId: sendResult.providerMessageId,
-      emailError: sendResult.errorMessage,
-    })
-    .catch(() => {});
-
-  return NextResponse.json(
-    {
-      leadSaved: true,
-      duplicateSuppressed: false,
-      emailStatus: sendResult.status,
-      providerMessageId: sendResult.providerMessageId,
-      reportPublicId: publicId,
-      shareUrl,
-      isLocalOrigin: isLocalOrigin(origin),
-      message:
-        sendResult.status === "accepted"
-          ? "Report saved and email accepted by Resend for delivery (inbox arrival depends on recipient mail servers and verified sender domains)."
-          : `Report saved, but email delivery failed (${sendResult.errorMessage ?? "provider rejection"}). You can open the report link directly or retry email delivery.`,
-    },
-    { status: 201 },
-  );
 }

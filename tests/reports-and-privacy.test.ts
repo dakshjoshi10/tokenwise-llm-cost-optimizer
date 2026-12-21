@@ -245,4 +245,45 @@ describe("Reports API, Immutability, & Public Sanitization", () => {
     );
     expect(noDb.status).toBe(503);
   });
+
+  it("refuses rollback deletion if another request already attached a lead to the report", async () => {
+    const repository = createInMemoryTestRepository();
+    const rawReport = calculateOptimizationReport([CONFIDENTIAL_WORKLOAD]);
+    const sanitized = sanitizeReportForPublic(rawReport, {
+      publicId: "sharedRollback12",
+    });
+    const stored = await repository.insertReport({
+      publicId: "sharedRollback12",
+      schemaVersion: 1,
+      pricingCatalogVersion: sanitized.pricingCatalogVersion,
+      pricingVerifiedDate: sanitized.pricingVerifiedDate,
+      baselineMonthlyUsd: sanitized.baselineMonthlyUsd,
+      optimizedMonthlyUsd: sanitized.optimizedMonthlyUsd,
+      monthlySavingsUsd: sanitized.monthlySavingsUsd,
+      annualSavingsUsd: sanitized.annualSavingsUsd,
+      savingsPercent: sanitized.savingsPercent,
+      meterlineMonthlyDiscountUsd: 0,
+      thresholdTier: sanitized.thresholdTier,
+      sanitizedReport: sanitized,
+    });
+
+    await repository.upsertLeadForReport({
+      reportId: stored.id,
+      name: "Bob",
+      email: "bob@example.com",
+      companyName: null,
+      role: null,
+      monthlySpendBand: null,
+      currentMonthlyUsd: 360,
+      estimatedMonthlySavingsUsd: 344,
+      leadCategory: "standard_savings",
+      requestedAction: "email_report",
+      consentAccepted: true,
+    });
+
+    const deletedWhenReferenced = await repository.deleteReportIfOrphaned(stored.id);
+    expect(deletedWhenReferenced).toBe(false);
+    expect(repository.reportsByPublicId.size).toBe(1);
+    expect(repository.leadsById.size).toBe(1);
+  });
 });

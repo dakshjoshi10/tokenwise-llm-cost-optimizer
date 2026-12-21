@@ -376,4 +376,136 @@ describe("Lead Capture, Thresholds, Transactional Email & Metadata", () => {
     expect(buf.readUInt32BE(16)).toBe(1200);
     expect(buf.readUInt32BE(20)).toBe(630);
   });
+
+  it("prevents concurrent bursts from bypassing email idempotency via per-lead lock", async () => {
+    const repository = createInMemoryTestRepository();
+    const redisStore = createInMemoryTestRedisStore();
+    const rawReport = calculateOptimizationReport([SAMPLE_WORKLOAD]);
+    const sanitized = sanitizeReportForPublic(rawReport, {
+      publicId: "concurrentReport12",
+    });
+    await repository.insertReport({
+      publicId: "concurrentReport12",
+      schemaVersion: 1,
+      pricingCatalogVersion: sanitized.pricingCatalogVersion,
+      pricingVerifiedDate: sanitized.pricingVerifiedDate,
+      baselineMonthlyUsd: sanitized.baselineMonthlyUsd,
+      optimizedMonthlyUsd: sanitized.optimizedMonthlyUsd,
+      monthlySavingsUsd: sanitized.monthlySavingsUsd,
+      annualSavingsUsd: sanitized.annualSavingsUsd,
+      savingsPercent: sanitized.savingsPercent,
+      meterlineMonthlyDiscountUsd: 0,
+      thresholdTier: sanitized.thresholdTier,
+      sanitizedReport: sanitized,
+    });
+
+    const slowSendSpy = vi
+      .fn<TransactionalEmailSender["sendReportEmail"]>()
+      .mockImplementation(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 25));
+        return {
+          status: "accepted",
+          providerMessageId: "re_concurrent_ok",
+          errorMessage: null,
+        };
+      });
+
+    const burst = await Promise.all(
+      Array.from({ length: 4 }, (_, idx) =>
+        handleCreateLeadPost(
+          makeLeadRequest(
+            {
+              reportPublicId: "concurrentReport12",
+              email: "race@example.com",
+              requestedAction: "email_report",
+              consentAccepted: true,
+            },
+            `198.51.100.${10 + idx}`,
+          ),
+          {
+            repository,
+            redisStore,
+            emailSender: { sendReportEmail: slowSendSpy },
+          },
+        ),
+      ),
+    );
+
+    expect(slowSendSpy).toHaveBeenCalledTimes(1);
+    expect(repository.leadsById.size).toBe(1);
+    for (const r of burst) {
+      expect([200, 201]).toContain(r.status);
+    }
+  });
+
+  it("enforces recipient-level hourly cap and global daily cap across rotating IPs", async () => {
+    const repository = createInMemoryTestRepository();
+    const redisStore = createInMemoryTestRedisStore();
+    const sendSpy = vi
+      .fn<TransactionalEmailSender["sendReportEmail"]>()
+      .mockResolvedValue({
+        status: "accepted",
+        providerMessageId: "re_ok",
+        errorMessage: null,
+      });
+
+    // Recipient limit = 2 across 3 rotating IPs
+    for (let i = 0; i < 3; i++) {
+      const res = await handleCreateLeadPost(
+        makeLeadRequest(
+          {
+            workloads: [SAMPLE_WORKLOAD],
+            assumptions: DEFAULT_OPTIMIZATION_ASSUMPTIONS,
+            email: "target-victim@example.com",
+            requestedAction: "email_report",
+            consentAccepted: true,
+          },
+          `203.0.113.${50 + i}`,
+        ),
+        {
+          repository,
+          redisStore,
+          emailSender: { sendReportEmail: sendSpy },
+          env: {
+            EMAIL_RECIPIENT_RPH_LIMIT: "2",
+            EMAIL_GLOBAL_RPD_LIMIT: "50",
+          },
+        },
+      );
+      if (i < 2) {
+        expect(res.status).toBe(201);
+      } else {
+        expect(res.status).toBe(429);
+        const body = (await res.json()) as { leadSaved: boolean; emailStatus: string };
+        expect(body.leadSaved).toBe(true);
+        expect(body.emailStatus).toBe("failed");
+      }
+    }
+    expect(sendSpy).toHaveBeenCalledTimes(2);
+
+    // Global daily limit = 3 across unique IPs and unique recipients
+    const globalRes = await handleCreateLeadPost(
+      makeLeadRequest(
+        {
+          workloads: [SAMPLE_WORKLOAD],
+          assumptions: DEFAULT_OPTIMIZATION_ASSUMPTIONS,
+          email: "another-user@example.com",
+          requestedAction: "email_report",
+          consentAccepted: true,
+        },
+        "192.0.2.99",
+      ),
+      {
+        repository,
+        redisStore,
+        emailSender: { sendReportEmail: sendSpy },
+        env: {
+          EMAIL_RECIPIENT_RPH_LIMIT: "10",
+          EMAIL_GLOBAL_RPD_LIMIT: "2",
+        },
+      },
+    );
+    expect(globalRes.status).toBe(429);
+    expect(sendSpy).toHaveBeenCalledTimes(2);
+  });
 });
