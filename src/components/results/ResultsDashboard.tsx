@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   BookOpen,
   ChevronDown,
@@ -14,7 +14,15 @@ import {
   formatPercent,
   formatUsdExact,
 } from "@/components/results/format";
-import { SavingsCharts } from "@/components/results/SavingsCharts";
+import { LeadCaptureCard } from "@/components/results/LeadCaptureCard";
+import {
+  type ChartableReport,
+  SavingsCharts,
+} from "@/components/results/SavingsCharts";
+import {
+  type SavedShareInfo,
+  ShareReportCard,
+} from "@/components/results/ShareReportCard";
 import { ThresholdCtaBanner } from "@/components/results/ThresholdCtaBanner";
 import { WorkloadResultCard } from "@/components/results/WorkloadResultCard";
 
@@ -33,6 +41,37 @@ export function ResultsDashboard({
 }: ResultsDashboardProps) {
   const [includeMeterline, setIncludeMeterline] = useState(false);
   const [showMethodology, setShowMethodology] = useState(false);
+  const [savedShareByTimestamp, setSavedShareByTimestamp] = useState<
+    Record<string, SavedShareInfo>
+  >({});
+
+  const savedShare = savedShareByTimestamp[report.generatedAt] ?? null;
+
+  const reportIdempotencyKey = useMemo(
+    () =>
+      `rpt-${report.generatedAt}-${report.workloadResults.length}-${report.baselineMonthlyUsd.toFixed(2)}`,
+    [
+      report.generatedAt,
+      report.workloadResults.length,
+      report.baselineMonthlyUsd,
+    ],
+  );
+
+  const chartData: ChartableReport = useMemo(
+    () => ({
+      levers: report.levers,
+      monthlySavingsUsd: report.monthlySavingsUsd,
+      meterlineScenario: report.meterlineScenario,
+      workloadItems: report.workloadResults.map((item) => ({
+        id: item.workload.id,
+        name: item.workload.name,
+        baselineMonthlyUsd: item.baselineMonthlyUsd,
+        optimizedMonthlyUsd: item.optimizedMonthlyUsd,
+        spendWithMeterlineUsd: item.spendWithMeterlineUsd,
+      })),
+    }),
+    [report],
+  );
 
   const displayedOptimizedUsd = includeMeterline
     ? report.meterlineScenario.spendWithMeterlineUsd
@@ -195,10 +234,36 @@ export function ResultsDashboard({
       </div>
 
       {/* Recharts Visualizations + Accessible Tables */}
-      <SavingsCharts report={report} includeMeterline={includeMeterline} />
+      <SavingsCharts data={chartData} includeMeterline={includeMeterline} />
 
       {/* Threshold-Based Product CTA */}
       <ThresholdCtaBanner report={report} />
+
+      {/* Optional Lead Capture & Email Delivery (no wall before results) */}
+      <LeadCaptureCard
+        key={reportIdempotencyKey}
+        report={report}
+        savedShare={savedShare}
+        onReportSaved={(info) =>
+          setSavedShareByTimestamp((prev) => ({
+            ...prev,
+            [report.generatedAt]: info,
+          }))
+        }
+      />
+
+      {/* Optional Shareable Public Link (PII-Stripped) */}
+      <ShareReportCard
+        report={report}
+        savedShare={savedShare}
+        idempotencyKey={reportIdempotencyKey}
+        onReportSaved={(info) =>
+          setSavedShareByTimestamp((prev) => ({
+            ...prev,
+            [report.generatedAt]: info,
+          }))
+        }
+      />
 
       {/* Per-Workload Recommendations & Top 3 Alternatives */}
       <div className="space-y-5">

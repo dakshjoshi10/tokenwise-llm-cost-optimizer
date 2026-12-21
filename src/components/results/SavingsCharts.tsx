@@ -12,18 +12,34 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { OptimizationReport } from "@/lib/optimization/types";
+import type { LeverAttribution } from "@/lib/optimization/types";
 import { formatUsdExact } from "@/components/results/format";
 
+export interface ChartableReport {
+  levers: LeverAttribution;
+  monthlySavingsUsd: number;
+  meterlineScenario: {
+    meterlineMonthlyDiscountUsd: number;
+    monthlySavingsWithMeterlineUsd: number;
+  };
+  workloadItems: Array<{
+    id: string;
+    name: string;
+    baselineMonthlyUsd: number;
+    optimizedMonthlyUsd: number;
+    spendWithMeterlineUsd: number;
+  }>;
+}
+
 interface SavingsChartsProps {
-  report: OptimizationReport;
+  data: ChartableReport;
   includeMeterline: boolean;
 }
 
 const subscribeNoop = () => () => {};
 
 export function SavingsCharts({
-  report,
+  data,
   includeMeterline,
 }: SavingsChartsProps) {
   const mounted = useSyncExternalStore(
@@ -35,22 +51,22 @@ export function SavingsCharts({
   const leverData = [
     {
       name: "Model downgrade",
-      savings: Number(report.levers.downgradeSavingsUsd.toFixed(2)),
+      savings: Number(data.levers.downgradeSavingsUsd.toFixed(2)),
       fill: "#0f766e",
     },
     {
       name: "Prompt caching",
-      savings: Number(report.levers.cachingSavingsUsd.toFixed(2)),
+      savings: Number(data.levers.cachingSavingsUsd.toFixed(2)),
       fill: "#0d9488",
     },
     {
       name: "Batch processing",
-      savings: Number(report.levers.batchSavingsUsd.toFixed(2)),
+      savings: Number(data.levers.batchSavingsUsd.toFixed(2)),
       fill: "#14b8a6",
     },
     {
       name: "Intelligent routing",
-      savings: Number(report.levers.routingSavingsUsd.toFixed(2)),
+      savings: Number(data.levers.routingSavingsUsd.toFixed(2)),
       fill: "#334155",
     },
   ];
@@ -59,17 +75,14 @@ export function SavingsCharts({
     leverData.push({
       name: "Meterline (20% assumed)",
       savings: Number(
-        report.meterlineScenario.meterlineMonthlyDiscountUsd.toFixed(2),
+        data.meterlineScenario.meterlineMonthlyDiscountUsd.toFixed(2),
       ),
       fill: "#0f172a",
     });
   }
 
-  const comparisonData = report.workloadResults.map((item) => ({
-    name:
-      item.workload.name.length > 22
-        ? `${item.workload.name.slice(0, 20)}...`
-        : item.workload.name,
+  const comparisonData = data.workloadItems.map((item) => ({
+    name: item.name.length > 22 ? `${item.name.slice(0, 20)}...` : item.name,
     Current: Number(item.baselineMonthlyUsd.toFixed(2)),
     Optimized: Number(
       (includeMeterline
@@ -80,8 +93,8 @@ export function SavingsCharts({
   }));
 
   const totalDisplayedSavings = includeMeterline
-    ? report.meterlineScenario.monthlySavingsWithMeterlineUsd
-    : report.monthlySavingsUsd;
+    ? data.meterlineScenario.monthlySavingsWithMeterlineUsd
+    : data.monthlySavingsUsd;
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -142,7 +155,6 @@ export function SavingsCharts({
           )}
         </div>
 
-        {/* Accessible tabular fallback */}
         <div className="mt-4 overflow-x-auto border-t border-slate-100 pt-3">
           <table className="w-full text-left text-xs text-slate-600">
             <thead>
@@ -153,11 +165,9 @@ export function SavingsCharts({
               </tr>
             </thead>
             <tbody>
-              {report.workloadResults.map((w) => (
-                <tr key={w.workload.id} className="border-b border-slate-50">
-                  <td className="py-1.5 font-medium text-slate-800">
-                    {w.workload.name}
-                  </td>
+              {data.workloadItems.map((w) => (
+                <tr key={w.id} className="border-b border-slate-50">
+                  <td className="py-1.5 font-medium text-slate-800">{w.name}</td>
                   <td className="py-1.5 text-right">
                     {formatUsdExact(w.baselineMonthlyUsd)}
                   </td>
