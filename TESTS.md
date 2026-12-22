@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-12-21  
 **Framework:** Vitest v5.1.2 (`jsdom` + `@testing-library/react`)  
-**Total Automated Coverage:** 9 test files · 61 passing tests (exceeds the assignment minimum of 8 tests: >= 5 cost engine + >= 2 LLM output validation)
+**Total Automated Coverage:** 9 test files · 63 passing tests (exceeds the assignment minimum of 8 tests: >= 5 cost engine + >= 2 LLM output validation)
 
 ---
 
@@ -62,16 +62,20 @@ Tests `handleIntakePost`, `handleIntakeStatus`, `budget-guard.ts`, and `intake-s
 14. Redis outage mid-request (`reserveBudget` / `acquireConcurrency` throw) fails closed with `503 BUDGET_STORE_UNAVAILABLE`.
 15. Sentinel string `"missing"` or empty `""` normalized safely to `null` with `"missing"` provenance.
 
-### 3. `tests/optimizer-page.test.tsx` (3 tests — Feature 1 & Feature 4 UI)
+### 3. `tests/optimizer-page.test.tsx` (4 tests — Feature 1 & Feature 4 UI)
 1. Confirms `/optimizer` workspace removes all Day 1 development banners/roadmaps and displays manual + AI intake tabs.
 2. Exercises "Load example workload", verifies versioned `localStorage` persistence (`tokenwise.workloads.state`), computes optimization report, verifies KPI cards and per-workload recommendations, and toggles "+ Assumed 20% Meterline".
 3. Exercises AI extraction draft review flow (highlighting missing `avgInputTokens`, blocking unreviewed calculation with accessible `role="alert"`).
+4. Verifies workspace workload count pill (`1/15 workloads configured`), active mode indicator, and keyboard/click accessible `InfoHint` tooltip with Escape dismissal.
 
 ### 4. `tests/pricing-catalog.test.ts` (4 tests)
 Validates six-provider coverage, verified/excluded distinctions (`includedInEngine`), and pricing schema invariants.
 
-### 5. `tests/landing-page.test.tsx` (3 tests)
-Verifies hero copy constraints, illustrative label honesty, 5 FAQ items, and zero horizontal link/layout omissions.
+### 5. `tests/landing-page.test.tsx` (4 tests)
+1. Verifies hero headline/subheadline word limits and `/optimizer` CTA links.
+2. Verifies illustrative sample report labels and reconciled math (`$1,620 -> $252.50 -> $202.00`).
+3. Verifies 6 required providers and 5 required FAQ questions.
+4. Verifies accessible mobile navigation drawer toggle (`aria-expanded`) and strict HTTP security headers in `next.config.ts`.
 
 ### 6. `tests/sample-report.test.ts` (1 test)
 Verifies arithmetic reconciliation of the landing-page illustrative hero report (`$1,620 -> $252.50 -> $202.00`).
@@ -104,6 +108,6 @@ Verifies arithmetic reconciliation of the landing-page illustrative hero report 
 ---
 
 ### Live Integration Verification (Executed 2026-12-20 & 2026-12-21)
-In addition to the 61 deterministic Vitest checks (mocked in CI so zero paid/external calls run on push), live checks were executed locally:
+In addition to the 63 deterministic Vitest checks (mocked in CI so zero paid/external calls run on push), live checks were executed locally:
 - **Upstash Redis REST (`meet-sawfly-193325.upstash.io`, 2026-12-20 & 2026-12-21):** Verified `PING`, atomic Lua reservation + usage reconciliation, concurrent 6-request AI budget race (`2` allowed / `4` blocked), `$5.00` cap exhaustion block, concurrent 5-request email lock race (`1` lock winner / `4` blocked), recipient-level hourly limit, global daily email cap, IP RPM limit, concurrency lease, UTC midnight rollover, timeout non-refund retention, and fail-closed `503`.
-- **Live HTTP Endpoint & Browser QA (`http://localhost:3000`, 2026-12-20 & 2026-12-21):** Verified `GET /api/intake -> aiEnabled: true`, live Groq extraction -> review -> cost engine -> results dashboard -> inline lead validation -> fail-closed `503` on `/api/reports` & `/api/leads` when Supabase creds are absent -> `400` rejection of tampered client totals and >32KB bodies -> `/report/[id]` unavailable fallback (`404` on invalid IDs, safe fallback on unknown IDs without DB) -> live `GET /report/missingReport1234/opengraph-image` (`200`, `image/png`, `33452` bytes, `1200x630`), zero console/JS errors, zero horizontal overflow across `320px–1440px`, and distinct `1200x630` PNG rendering for `$85.50/mo` vs `$2,156/mo` reports.
+- **Live HTTP Endpoint & 7-Viewport Browser QA (`http://localhost:3000`, 2026-12-20 – 2026-12-22):** Verified HTTP security headers (`nosniff`, `DENY`, `strict-origin-when-cross-origin`, `Permissions-Policy`), Google Font (`Inter`) load, mobile hamburger drawer & `InfoHint` Escape behavior, dynamic Recharts chunk rendering (`4` SVGs), zero console/page errors, zero horizontal overflow across all **7 viewports (`1920`, `1440`, `1024`, `768`, `430`, `390`, `320`)**, fail-closed `503` without Supabase creds, and distinct `1200x630` PNG generation via `next/og`.

@@ -148,6 +148,7 @@ At 10,000 reports/day (~7 requests/minute average, ~30–50 requests/minute peak
 ## 13. Security Considerations
 
 - All provider keys (`GROQ_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `UPSTASH_REDIS_REST_TOKEN`) stay strictly server-side; **zero** secrets in `NEXT_PUBLIC_` env vars or client bundles.
+- Strict HTTP response security headers applied in `next.config.ts` (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `X-DNS-Prefetch-Control: off`, `poweredByHeader: false`).
 - Validate all API payloads with strict Zod schemas before touching DB or external APIs; reject oversized payloads (`> 1,500` chars on AI intake; `> 32KB` on `/api/reports` and `/api/leads`) and reject manipulated financial totals.
 - Enforce multi-tier Upstash Redis abuse guards on `/api/leads` email dispatch: per-IP rate limits (`5/min` lead, `5/hr` email), per-recipient SHA-256 hourly limit (`3/hr`), global daily cap (`80/UTC day`), and an atomic per-lead Redis concurrency lock (`tokenwise:lock:email:<leadId>`) so concurrent double-clicks cannot bypass email idempotency.
 - Guard inline report rollback via `deleteReportIfOrphaned` (checking zero child leads before deleting) and recover from Postgres `23505` unique-constraint races on `idempotency_hash` / `(report_id, email, requested_action)`.
@@ -156,9 +157,9 @@ At 10,000 reports/day (~7 requests/minute average, ~30–50 requests/minute peak
 
 ---
 
-## 14. Known Limitations & Unresolved Decisions (As of 2026-12-21)
+## 14. Known Limitations & Unresolved Decisions (As of 2026-12-22)
 
 1. **Provider Catalog Ambiguities:** DeepSeek lists only two active text models (`deepseek-v4-pro` and `deepseek-flash`) and no native Batch API; Groq's Meta Llama models moved to Enterprise/Contact Sales, leaving two GA self-serve models (`gpt-oss-120b` and `gpt-oss-20b`), so Together AI (`Kimi-K3.1-Pro`, `Muse-Glimmer-30B`, `GLM-5.3-Flash`) provides full 3-tier GA open-weight coverage.
 2. **Unscored Models on Public Leaderboards:** `gemini-3.8-flash`, `ministral-3-3b-25-12`, and `openai/gpt-oss-20b` lack AA Intelligence Index v5 scores in the 2026-12-18 leaderboard snapshot, and `lmarena.ai/leaderboard` returned HTTP 403 to direct scripted access; `model-selection.ts` and `routing.ts` exclude unscored `[D]` models from automated primary recommendations and routing.
 3. **Supabase & Resend Runtime Credentials Pending:** `GROQ_API_KEY` and `UPSTASH_REDIS_*` are live-verified in `.env.local`; `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, and `RESEND_FROM_EMAIL` remain empty in `.env.local`, so `/api/reports`, `/api/leads`, and live DB report lookups fail closed cleanly with `503` while local analysis runs offline.
-4. **Local Social Preview Links:** Generating share links locally produces `http://localhost:3000/report/[id]`; external Facebook/X/LinkedIn crawlers can only verify Open Graph tags once deployed to Vercel on a public HTTPS origin.
+4. **Vercel Production Deployment & Lighthouse Pending:** `vercel` CLI is unauthenticated locally; production URL Open Graph crawling and mobile Lighthouse measurements (`>= 85/90/90`) execute immediately once deployed to Vercel.

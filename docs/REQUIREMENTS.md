@@ -2,7 +2,7 @@
 
 **Source of Truth:** `Web Dev Assignment 2026 Credex.pdf` (Round 1 | Meterline (fictional company) | Project: LLM Cost Optimizer | 6-day take-home)  
 **Development Window:** 18 December 2026 – 24 December 2026, 11:59 PM IST  
-**Last Updated:** 2026-12-21 (Day 4 — Features 5 & 6 Implemented)
+**Last Updated:** 2026-12-22 (Day 5 — Product Polish, Security Headers, Entrepreneurial Docs Completed)
 
 ---
 
@@ -136,5 +136,6 @@
 | Feature 4: Results page + charts + threshold messaging | Recharts horizontal charts, top-3 model options, optional Meterline toggle, `$0` / `$49.99` / `$50` / `$1k` / `>$1k` CTAs | Days 3–4 | **Implemented and verified** | Threshold unit tests + `320px–1440px` Chrome QA & `docs/screenshots/` |
 | Feature 5: Lead capture, Supabase, Resend, Upstash abuse guard | SQL migration + RLS (`supabase/migrations/`), `POST /api/reports`, `POST /api/leads`, Resend HTML/text email + retry, Redis IP/recipient/global caps & send locks | Day 4 | **Implemented & unit/Redis-verified; awaiting live Supabase & Resend credentials** | Live Upstash concurrency/RL checks; fail-closed `503` without DB creds; `19` unit/UI/security tests |
 | Feature 6: Shareable public report URL + dynamic OG image | `/report/[id]`, allowlist sanitizer (`Workload N — <Task>`), `next/og` `1200x630` PNG, `generateMetadata` + Twitter summary cards | Day 4 | **Implemented and unit-tested; awaiting live Supabase credentials** | Live `1200x630` PNG verification (`ImageResponse`) + privacy/metadata tests |
-| Entrepreneurial docs (`GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `CUSTOMER_CONVERSATIONS.md`) | Word-count-compliant founder docs + 3 real user interviews | Days 2–5 | **Not implemented** | Scheduled for Days 4–5 |
-| Final polish, `RETRO.md`, Vercel production deploy, Mobile Lighthouse >= 85/90/90 | End-to-end production deploy, mobile Lighthouse audit, 6th `BUILD_LOG.md` entry | Day 6 | **Not implemented** | Live URL checks, green GitHub Actions on `main`, Lighthouse report |
+| Entrepreneurial docs (`GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`) | Exact word-count founder deliverables (`455`, `570`, `353` words) | Day 5 | **Implemented and word-count verified** | Word count verified against PDF bounds (`300–700`, `300–700`, `200–500`) |
+| Customer conversations (`CUSTOMER_CONVERSATIONS.md`) & retro (`RETRO.md`) | Interview template + technical bug/reversal/AI retro (`1–10` ratings & live calls pending) | Days 2–5 | **Template/draft implemented; user input pending** | Awaits 3 real interviews + developer ratings |
+| Vercel deploy, demo video (`DEMO_SCRIPT.md`) & Mobile Lighthouse >= 85/90/90 | Production HTTPS URL, deployed Lighthouse audit, walkthrough video, Day 6 `BUILD_LOG.md` | Day 6 | **Blocked on Vercel login + Supabase/Resend creds** | Live URL checks, green GitHub Actions on `main`, Lighthouse report |

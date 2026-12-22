@@ -4,7 +4,7 @@
 
 TokenWise is a free LLM Cost Optimization and Intelligence Platform built for developers, engineering leads, and startup founders running production AI workloads. Visitors describe their current models, monthly volumes, and quality requirements to uncover defensible cost savings across model downgrades, prompt caching, batch processing, intelligent routing, and Meterline's committed-use API capacity—with no login or API keys required.
 
-> **Current Status:** Day 4 Technical Scope & Live Security Audit Completed (21 December 2026; MVP Features 1–6 implemented locally). Features 1–4 (landing page `/`, `/optimizer`, deterministic 5-lever cost engine, live Groq `openai/gpt-oss-20b` + Upstash Redis intake, Recharts results dashboard) and multi-endpoint Upstash Redis abuse guards are live verified. Features 5–6 (Supabase schema & RLS migrations, `POST /api/reports`, `POST /api/leads`, Resend transactional HTML/text email + retries, PII-stripped `/report/[id]`, dynamic `next/og` `/report/[id]/opengraph-image`, and **61 passing automated tests**) are implemented and verified with fail-closed `503` checks, awaiting Supabase & Resend credentials in `.env.local` for live DB/email smoke tests. Entrepreneurial docs and Vercel production deployment remain scheduled for Days 5–6.
+> **Current Status:** Day 5 Product Polish, Security Hardening & Entrepreneurial Docs Completed (22 December 2026). MVP Features 1–6, HTTP security headers, `Inter` + `JetBrains Mono` design system, async Recharts code-splitting, **63 passing tests**, 7-viewport Chrome QA (`320px–1920px`), `GTM.md`, `UNIT_ECONOMICS.md`, and `METRICS.md` are verified. Live Supabase/Resend execution, Vercel production deployment, mobile Lighthouse audit, 3 genuine customer interviews (`CUSTOMER_CONVERSATIONS.md`), and final personal retrospective entries remain queued pending external credentials, Vercel auth, and genuine user input.
 
 ---
 
@@ -14,6 +14,8 @@ TokenWise is a free LLM Cost Optimization and Intelligence Platform built for de
 - **Live Deployed URL:** *Pending Day 6 deployment to Vercel (not yet deployed).*
 - **Demo Video:** *Reserved for Day 6 walkthrough recording.*
 - **Screenshots (`docs/screenshots/`):**
+  - `docs/screenshots/00-landing-desktop.png` — Polished TokenWise landing page & illustrative preview (`1440px`)
+  - `docs/screenshots/00b-landing-mobile.png` — Responsive mobile landing layout & hamburger nav (`390px`)
   - `docs/screenshots/01-manual-workload-editor.png` — Persistent multi-workload manual editor
   - `docs/screenshots/02-live-ai-intake.png` — Plain-English AI intake workspace
   - `docs/screenshots/03-ai-extracted-review.png` — Extracted drafts with `Explicit` / `Inferred` / `Missing` provenance badges
@@ -28,9 +30,9 @@ TokenWise is a free LLM Cost Optimization and Intelligence Platform built for de
 
 ## Technology Stack
 
-- **Implemented & Live-Verified (Days 1–4):** Next.js 16 (App Router), React 19, TypeScript (strict mode), Tailwind CSS v4, React Hook Form + `@hookform/resolvers`, Recharts, Lucide React, Zod, Vitest (`61` tests), ESLint, GitHub Actions, Groq Structured Outputs (`openai/gpt-oss-20b`), Upstash Redis REST Lua (atomic `$5/day` spend cap, per-lead concurrency send locks, IP/recipient/global rate limits).
-- **Implemented Awaiting Live Credentials (Day 4):** `@supabase/supabase-js` (Postgres `reports` & `leads` with RLS), `resend` (transactional HTML/text email delivery), `next/og` (`1200x630` dynamic social preview images).
-- **Planned (Days 5–6):** Vercel production deployment, real customer discovery interviews (`CUSTOMER_CONVERSATIONS.md`), `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `RETRO.md`.
+- **Implemented & Live-Verified (Days 1–5):** Next.js 16 (App Router, `next/font/google` `Inter` & `JetBrains Mono`, `next/dynamic` Recharts code splitting, HTTP security headers), React 19, TypeScript (strict mode), Tailwind CSS v4, React Hook Form + `@hookform/resolvers`, Recharts, Lucide React, Zod, Vitest (`63` tests), ESLint, GitHub Actions, Groq Structured Outputs (`openai/gpt-oss-20b`), Upstash Redis REST Lua (atomic `$5/day` spend cap, per-lead concurrency send locks, IP/recipient/global rate limits).
+- **Implemented Awaiting Live Credentials (Days 4–5):** `@supabase/supabase-js` (Postgres `reports` & `leads` with RLS), `resend` (transactional HTML/text email delivery), `next/og` (`1200x630` dynamic social preview images).
+- **Entrepreneurial Docs & Pending Items:** `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `DEMO_SCRIPT.md`, plus `CUSTOMER_CONVERSATIONS.md` (awaiting 3 real interviews), `RETRO.md` (awaiting developer ratings), and Vercel production deployment + Mobile Lighthouse audit.
 
 ---
 
@@ -93,7 +95,13 @@ The application is designed for zero-configuration deployment on **Vercel** from
 - [MODEL_TIERS.md](./MODEL_TIERS.md) — Task-specific model quality tiers and benchmark citations
 - [LANDING_COPY.md](./LANDING_COPY.md) — Landing page copy and FAQ specification
 - [PROMPTS.md](./PROMPTS.md) — Plain-English extraction system prompt, strict JSON schema, and budget cap design
-- [TESTS.md](./TESTS.md) — Complete test inventory (61 automated tests) and execution guide
+- [TESTS.md](./TESTS.md) — Complete test inventory (63 automated tests) and execution guide
+- [GTM.md](./GTM.md) — Concrete go-to-market plan (455 words)
+- [UNIT_ECONOMICS.md](./UNIT_ECONOMICS.md) — LTV, CAC, funnel math, and $1M ARR path (570 words)
+- [METRICS.md](./METRICS.md) — North Star metric, 3 drivers, instrumentation, and pivot threshold (353 words)
+- [CUSTOMER_CONVERSATIONS.md](./CUSTOMER_CONVERSATIONS.md) — Discovery interview records *(pending real user interviews)*
+- [RETRO.md](./RETRO.md) — Engineering retrospective *(personal self-ratings pending confirmation)*
+- [DEMO_SCRIPT.md](./DEMO_SCRIPT.md) — 2m 30s walkthrough script *(recording pending Vercel deploy)*
 - [docs/INTEGRATION_SETUP.md](./docs/INTEGRATION_SETUP.md) — Supabase SQL migrations, RLS, Resend domain & rate-limit setup guide
 - [BUILD_LOG.md](./BUILD_LOG.md) — Daily engineering log
 - [docs/REQUIREMENTS.md](./docs/REQUIREMENTS.md) — Official assignment requirements & Day 1–6 tracker
