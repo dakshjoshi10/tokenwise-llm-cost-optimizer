@@ -44,7 +44,7 @@ export function SampleReportPreview() {
           <p className="text-xs font-medium text-slate-600">
             Current monthly spend
           </p>
-          <p className="mt-1.5 text-xl font-semibold tracking-tight text-slate-950">
+          <p className="mt-1.5 text-xl font-semibold tracking-tight text-slate-950 tabular-nums">
             {formatMoney(report.currentMonthlyUsd)}
             <span className="text-xs font-normal text-slate-600">/mo</span>
           </p>
@@ -54,7 +54,7 @@ export function SampleReportPreview() {
           <p className="text-xs font-medium text-teal-900">
             Final spend (incl. Meterline)
           </p>
-          <p className="mt-1.5 text-xl font-semibold tracking-tight text-teal-950">
+          <p className="mt-1.5 text-xl font-semibold tracking-tight text-teal-950 tabular-nums">
             {formatMoney(report.finalWithMeterlineMonthlyUsd)}
             <span className="text-xs font-normal text-teal-800">/mo</span>
           </p>
@@ -64,7 +64,7 @@ export function SampleReportPreview() {
           <p className="text-xs font-medium text-slate-200">
             Potential annual savings
           </p>
-          <p className="mt-1.5 text-xl font-semibold tracking-tight text-white">
+          <p className="mt-1.5 text-xl font-semibold tracking-tight text-white tabular-nums">
             {formatMoney(report.potentialAnnualSavingsUsd)}
             <span className="text-xs font-normal text-slate-300">/yr</span>
           </p>

@@ -1,5 +1,15 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
+
+const NAV_LINKS = [
+  { href: "/#providers", label: "Providers" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#methodology", label: "Methodology" },
+  { href: "/#faq", label: "FAQ" },
+] as const;
 
 export function BrandMark() {
   return (
@@ -38,6 +48,8 @@ export function BrandMark() {
 }
 
 export function Navbar() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-xs">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
@@ -53,61 +65,67 @@ export function Navbar() {
           aria-label="Primary navigation"
           className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex"
         >
-          <Link
-            href="/#how-it-works"
-            className="rounded-sm transition-colors hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
-          >
-            How it works
-          </Link>
-          <Link
-            href="/#methodology"
-            className="rounded-sm transition-colors hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
-          >
-            Methodology
-          </Link>
-          <Link
-            href="/#faq"
-            className="rounded-sm transition-colors hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
-          >
-            FAQ
-          </Link>
+          {NAV_LINKS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="rounded-sm transition-colors hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2.5">
           <Link
             href="/optimizer"
             className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:px-4 sm:text-sm"
           >
             <span>Calculate my savings</span>
-            <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+            <ArrowRight
+              className="h-3.5 w-3.5 sm:h-4 sm:w-4"
+              aria-hidden="true"
+            />
           </Link>
+
+          <button
+            type="button"
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-teal-700 md:hidden"
+          >
+            {mobileMenuOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
         </div>
       </div>
 
-      {/* Compact mobile section jump bar to keep navigation accessible without JS drawer */}
-      <nav
-        aria-label="Mobile section navigation"
-        className="flex items-center justify-center gap-5 border-t border-slate-100 bg-slate-50/70 px-4 py-2 text-xs font-medium text-slate-600 md:hidden"
-      >
-        <Link
-          href="/#how-it-works"
-          className="rounded-sm py-0.5 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-teal-700"
+      {mobileMenuOpen && (
+        <nav
+          id="mobile-nav-drawer"
+          aria-label="Mobile navigation"
+          className="border-t border-slate-200/80 bg-white px-4 py-3 md:hidden"
         >
-          How it works
-        </Link>
-        <Link
-          href="/#methodology"
-          className="rounded-sm py-0.5 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-teal-700"
-        >
-          Methodology
-        </Link>
-        <Link
-          href="/#faq"
-          className="rounded-sm py-0.5 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-teal-700"
-        >
-          FAQ
-        </Link>
-      </nav>
+          <ul className="flex flex-col gap-1">
+            {NAV_LINKS.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-teal-700"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </header>
   );
 }

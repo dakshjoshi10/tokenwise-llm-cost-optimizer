@@ -23,6 +23,7 @@ function ProviderMonogram({ id }: { id: string }) {
 export function ProvidersSection() {
   return (
     <section
+      id="providers"
       aria-labelledby="providers-heading"
       className="border-b border-slate-200/80 bg-white py-14 sm:py-16"
     >

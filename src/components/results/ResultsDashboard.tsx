@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import {
   BookOpen,
@@ -15,16 +16,32 @@ import {
   formatUsdExact,
 } from "@/components/results/format";
 import { LeadCaptureCard } from "@/components/results/LeadCaptureCard";
-import {
-  type ChartableReport,
-  SavingsCharts,
-} from "@/components/results/SavingsCharts";
+import type { ChartableReport } from "@/components/results/SavingsCharts";
 import {
   type SavedShareInfo,
   ShareReportCard,
 } from "@/components/results/ShareReportCard";
 import { ThresholdCtaBanner } from "@/components/results/ThresholdCtaBanner";
 import { WorkloadResultCard } from "@/components/results/WorkloadResultCard";
+
+const SavingsCharts = dynamic(
+  () =>
+    import("@/components/results/SavingsCharts").then(
+      (mod) => mod.SavingsCharts,
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        aria-hidden="true"
+        className="grid gap-5 lg:grid-cols-2"
+      >
+        <div className="h-[340px] rounded-2xl border border-slate-200 bg-white/80 p-5" />
+        <div className="h-[340px] rounded-2xl border border-slate-200 bg-white/80 p-5" />
+      </div>
+    ),
+  },
+);
 
 interface ResultsDashboardProps {
   report: OptimizationReport;
@@ -180,7 +197,7 @@ export function ResultsDashboard({
           <p className="text-xs font-medium text-slate-500">
             Current monthly spend
           </p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-950">
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-950 tabular-nums">
             {formatUsdExact(report.baselineMonthlyUsd)}
           </p>
           <p className="mt-1 text-xs text-slate-500">
@@ -194,7 +211,7 @@ export function ResultsDashboard({
               ? "Spend with Meterline (optional)"
               : "Optimized monthly spend"}
           </p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-950">
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-950 tabular-nums">
             {formatUsdExact(displayedOptimizedUsd)}
           </p>
           <p className="mt-1 text-xs text-slate-500">
@@ -206,7 +223,7 @@ export function ResultsDashboard({
 
         <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-5 shadow-xs">
           <p className="text-xs font-semibold text-teal-900">Monthly savings</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-teal-950">
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-teal-950 tabular-nums">
             {formatUsdExact(displayedMonthlySavingsUsd)}
           </p>
           <p className="mt-1 text-xs text-teal-800">
@@ -216,7 +233,7 @@ export function ResultsDashboard({
 
         <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-5 shadow-xs">
           <p className="text-xs font-semibold text-teal-900">Annual savings</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-teal-950">
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-teal-950 tabular-nums">
             {formatUsdExact(displayedAnnualSavingsUsd)}
           </p>
           <p className="mt-1 text-xs text-teal-800">12-month projected delta</p>
@@ -224,7 +241,7 @@ export function ResultsDashboard({
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <p className="text-xs font-medium text-slate-500">Spend reduction</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-950">
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-950 tabular-nums">
             {formatPercent(displayedSavingsPercent)}
           </p>
           <p className="mt-1 text-xs text-slate-500">

@@ -206,6 +206,18 @@ export function OptimizerWorkspace() {
       {/* Page Header */}
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-700 tabular-nums">
+              {fields.length}/{WORKLOAD_LIMITS.MAX_WORKLOADS} workloads configured
+            </span>
+            <span className="inline-flex items-center rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800">
+              {viewStage === "results"
+                ? "Results View"
+                : inputMode === "ai"
+                  ? "AI Intake Mode"
+                  : "Manual Configuration"}
+            </span>
+          </div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
             LLM Spend &amp; Optimization Calculator
           </h1>

@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -15,10 +16,26 @@ import {
   formatUsdExact,
   getTaskLabel,
 } from "@/components/results/format";
-import {
-  type ChartableReport,
-  SavingsCharts,
-} from "@/components/results/SavingsCharts";
+import type { ChartableReport } from "@/components/results/SavingsCharts";
+
+const SavingsCharts = dynamic(
+  () =>
+    import("@/components/results/SavingsCharts").then(
+      (mod) => mod.SavingsCharts,
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        aria-hidden="true"
+        className="grid gap-5 lg:grid-cols-2"
+      >
+        <div className="h-[340px] rounded-2xl border border-slate-200 bg-white/80 p-5" />
+        <div className="h-[340px] rounded-2xl border border-slate-200 bg-white/80 p-5" />
+      </div>
+    ),
+  },
+);
 
 interface PublicReportViewProps {
   report: SanitizedPublicReport;
@@ -138,7 +155,7 @@ export function PublicReportView({ report }: PublicReportViewProps) {
           <p className="text-xs font-medium text-slate-500">
             Current monthly spend
           </p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-950">
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-950 tabular-nums">
             {formatUsdExact(report.baselineMonthlyUsd)}
           </p>
         </div>
@@ -149,14 +166,14 @@ export function PublicReportView({ report }: PublicReportViewProps) {
               ? "Spend with Meterline (optional)"
               : "Optimized monthly spend"}
           </p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-950">
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-950 tabular-nums">
             {formatUsdExact(displayedOptimizedUsd)}
           </p>
         </div>
 
         <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-5 shadow-xs">
           <p className="text-xs font-semibold text-teal-900">Monthly savings</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-teal-950">
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-teal-950 tabular-nums">
             {formatUsdExact(displayedMonthlySavingsUsd)}
           </p>
         </div>

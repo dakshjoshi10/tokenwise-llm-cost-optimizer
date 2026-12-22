@@ -1,6 +1,7 @@
 "use client";
 
 import { Copy, Trash2 } from "lucide-react";
+import { InfoHint } from "@/components/ui/InfoHint";
 import type {
   FieldErrors,
   UseFormRegister,
@@ -337,12 +338,18 @@ export function WorkloadCard({
         </div>
 
         <div>
-          <label
-            htmlFor={`wl-quality-${index}`}
-            className="block text-xs font-semibold text-slate-800"
-          >
-            Quality requirement
-          </label>
+          <div className="flex items-center">
+            <label
+              htmlFor={`wl-quality-${index}`}
+              className="block text-xs font-semibold text-slate-800"
+            >
+              Quality requirement
+            </label>
+            <InfoHint
+              label="Explain quality requirement"
+              description="Frontier limits selection to Tier 1 models; Good enough allows Tier 1–2 plus partial Tier 3 routing; Cheapest unlocks Tier 3 budget models verified for this task."
+            />
+          </div>
           <select
             id={`wl-quality-${index}`}
             {...register(`workloads.${index}.qualityRequirement`)}
@@ -362,12 +369,18 @@ export function WorkloadCard({
         </div>
 
         <div>
-          <label
-            htmlFor={`wl-prefix-${index}`}
-            className="block text-xs font-semibold text-slate-800"
-          >
-            Repeated prompt prefix (%)
-          </label>
+          <div className="flex items-center">
+            <label
+              htmlFor={`wl-prefix-${index}`}
+              className="block text-xs font-semibold text-slate-800"
+            >
+              Repeated prompt prefix (%)
+            </label>
+            <InfoHint
+              label="Explain repeated prompt prefix"
+              description="Percentage of average input tokens (e.g., system prompt, tool definitions, few-shot examples) repeated verbatim across requests and eligible for provider prompt caching."
+            />
+          </div>
           <input
             id={`wl-prefix-${index}`}
             type="number"
@@ -391,12 +404,18 @@ export function WorkloadCard({
         </div>
 
         <div>
-          <label
-            htmlFor={`wl-batch-${index}`}
-            className="block text-xs font-semibold text-slate-800"
-          >
-            24h batch-eligible traffic (%)
-          </label>
+          <div className="flex items-center">
+            <label
+              htmlFor={`wl-batch-${index}`}
+              className="block text-xs font-semibold text-slate-800"
+            >
+              24h batch-eligible traffic (%)
+            </label>
+            <InfoHint
+              label="Explain batch-eligible traffic"
+              description="Share of requests (e.g., nightly classification, bulk summaries, offline evals) that can wait up to 24 hours for async Batch APIs instead of synchronous inference."
+            />
+          </div>
           <input
             id={`wl-batch-${index}`}
             type="number"

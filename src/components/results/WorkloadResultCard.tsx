@@ -81,10 +81,10 @@ export function WorkloadResultCard({
           <p className="text-xs font-medium text-teal-900">
             Estimated monthly savings
           </p>
-          <p className="mt-0.5 text-2xl font-semibold tracking-tight text-teal-950">
+          <p className="mt-0.5 text-2xl font-semibold tracking-tight text-teal-950 tabular-nums">
             {formatUsdExact(displayedSavings)}
           </p>
-          <p className="text-xs text-teal-800">
+          <p className="text-xs text-teal-800 tabular-nums">
             {formatUsdExact(displayedAnnual)}/yr ·{" "}
             {formatPercent(
               result.baselineMonthlyUsd > 0
@@ -99,7 +99,7 @@ export function WorkloadResultCard({
       <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
         <div className="rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2">
           <p className="text-[11px] font-medium text-slate-500">1. Baseline</p>
-          <p className="mt-0.5 text-sm font-semibold text-slate-900">
+          <p className="mt-0.5 text-sm font-semibold text-slate-900 tabular-nums">
             {formatUsdExact(result.baselineMonthlyUsd)}
           </p>
         </div>
@@ -107,7 +107,7 @@ export function WorkloadResultCard({
           <p className="text-[11px] font-medium text-slate-500">
             2. Model switch
           </p>
-          <p className="mt-0.5 text-sm font-semibold text-teal-800">
+          <p className="mt-0.5 text-sm font-semibold text-teal-800 tabular-nums">
             -{formatUsdExact(result.levers.downgradeSavingsUsd)}
           </p>
         </div>
@@ -115,19 +115,19 @@ export function WorkloadResultCard({
           <p className="text-[11px] font-medium text-slate-500">
             3. Prompt cache
           </p>
-          <p className="mt-0.5 text-sm font-semibold text-teal-800">
+          <p className="mt-0.5 text-sm font-semibold text-teal-800 tabular-nums">
             -{formatUsdExact(result.levers.cachingSavingsUsd)}
           </p>
         </div>
         <div className="rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2">
           <p className="text-[11px] font-medium text-slate-500">4. Batch API</p>
-          <p className="mt-0.5 text-sm font-semibold text-teal-800">
+          <p className="mt-0.5 text-sm font-semibold text-teal-800 tabular-nums">
             -{formatUsdExact(result.levers.batchSavingsUsd)}
           </p>
         </div>
         <div className="rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2">
           <p className="text-[11px] font-medium text-slate-500">5. Routing</p>
-          <p className="mt-0.5 text-sm font-semibold text-teal-800">
+          <p className="mt-0.5 text-sm font-semibold text-teal-800 tabular-nums">
             -{formatUsdExact(result.levers.routingSavingsUsd)}
           </p>
         </div>
@@ -135,7 +135,7 @@ export function WorkloadResultCard({
           <p className="text-[11px] font-medium text-teal-900">
             {includeMeterline ? "With Meterline (-20%)" : "Optimized Spend"}
           </p>
-          <p className="mt-0.5 text-sm font-semibold text-slate-950">
+          <p className="mt-0.5 text-sm font-semibold text-slate-950 tabular-nums">
             {formatUsdExact(displayedOptimized)}
           </p>
         </div>
