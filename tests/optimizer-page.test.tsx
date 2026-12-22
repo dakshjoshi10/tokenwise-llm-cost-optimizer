@@ -163,4 +163,24 @@ describe("TokenWise /optimizer live workspace & results dashboard", () => {
     );
     expect(screen.getByRole("alert").textContent).toContain("Draft #1");
   });
+
+  it("displays workload count pill, active mode badge, and accessible InfoHint tooltips", () => {
+    render(<OptimizerWorkspace />);
+
+    expect(screen.getByText(/1\/15 workloads configured/i)).toBeTruthy();
+    expect(screen.getByText(/Manual Configuration/i)).toBeTruthy();
+
+    const hintBtn = screen.getByRole("button", {
+      name: /Explain repeated prompt prefix/i,
+    });
+    expect(hintBtn.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(hintBtn);
+    expect(hintBtn.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("tooltip").textContent).toContain(
+      "provider prompt caching",
+    );
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(hintBtn.getAttribute("aria-expanded")).toBe("false");
+  });
 });

@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import HomePage from "@/app/page";
+import nextConfig from "../next.config";
 
 describe("TokenWise Day 1 landing page", () => {
   it("renders the required hero headline, subheadline word limits, and /optimizer CTAs", () => {
@@ -57,5 +58,30 @@ describe("TokenWise Day 1 landing page", () => {
     ]) {
       expect(screen.getByText(question)).toBeTruthy();
     }
+  });
+
+  it("exposes accessible mobile navigation drawer toggle and strict security headers", async () => {
+    render(<HomePage />);
+
+    const menuBtn = screen.getByRole("button", {
+      name: /Open navigation menu/i,
+    });
+    expect(menuBtn.getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(menuBtn);
+    expect(menuBtn.getAttribute("aria-expanded")).toBe("true");
+    const mobileNav = screen.getByRole("navigation", {
+      name: /Mobile navigation/i,
+    });
+    expect(mobileNav.textContent).toContain("Providers");
+    expect(mobileNav.textContent).toContain("Methodology");
+
+    const rules = await nextConfig.headers?.();
+    const headerNames =
+      rules?.[0]?.headers.map((h) => h.key.toLowerCase()) ?? [];
+    expect(headerNames).toContain("x-content-type-options");
+    expect(headerNames).toContain("x-frame-options");
+    expect(headerNames).toContain("referrer-policy");
+    expect(headerNames).toContain("permissions-policy");
   });
 });
