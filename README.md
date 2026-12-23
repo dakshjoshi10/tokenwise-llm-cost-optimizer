@@ -72,9 +72,17 @@ cp .env.example .env.local
 
 See [docs/INTEGRATION_SETUP.md](./docs/INTEGRATION_SETUP.md) for Supabase SQL migration, RLS policies, and Resend sender-domain setup steps.
 
-### 4. Deployment Approach
+### 4. Deployment Approach & Production Mobile Lighthouse Scores
 
-The application is designed for zero-configuration deployment on **Vercel** from the `main` branch after GitHub Actions CI (`lint`, `typecheck`, `test`, `build`) passes, with server-only environment variables configured in Vercel Project Settings.
+Deployed live on **Vercel** from the `main` branch (`https://tokenwise-llm-cost-optimizer-kappa.vercel.app/`) with server-only credentials configured in Vercel Project Settings.
+
+**Actual Mobile Lighthouse Audits (2026-12-23, `docs/lighthouse/`):**
+
+| Page | Performance | Accessibility | Best Practices | SEO | LCP / CLS / TBT |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| `/` (Landing) | **100** | **96** | **100** | **100** | `1.1 s` / `0` / `10 ms` |
+| `/optimizer` | **100** | **100** | **100** | **100** | `0.9 s` / `0` / `10 ms` |
+| `/report/sampleReport1234` | **100** | **100** | **100** | **60** *(intentional `noindex`)* | `0.9 s` / `0` / `0 ms` |
 
 ---
 

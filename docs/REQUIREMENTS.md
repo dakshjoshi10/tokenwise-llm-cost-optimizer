@@ -2,7 +2,7 @@
 
 **Source of Truth:** `Web Dev Assignment 2026 Credex.pdf` (Round 1 | Meterline (fictional company) | Project: LLM Cost Optimizer | 6-day take-home)  
 **Development Window:** 18 December 2026 – 24 December 2026, 11:59 PM IST  
-**Last Updated:** 2026-12-22 (Day 5 — Product Polish, Security Headers, Entrepreneurial Docs Completed)
+**Last Updated:** 2026-12-23 (Day 6 — Production Verified & Lighthouse Audited)
 
 ---
 
@@ -138,4 +138,4 @@
 | Feature 6: Shareable public report URL + dynamic OG image | `/report/[id]`, allowlist sanitizer (`Workload N — <Task>`), `next/og` `1200x630` PNG, `generateMetadata` + Twitter summary cards | Day 4 | **Implemented and unit-tested; awaiting live Supabase credentials** | Live `1200x630` PNG verification (`ImageResponse`) + privacy/metadata tests |
 | Entrepreneurial docs (`GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`) | Exact word-count founder deliverables (`455`, `570`, `353` words) | Day 5 | **Implemented and word-count verified** | Word count verified against PDF bounds (`300–700`, `300–700`, `200–500`) |
 | Customer conversations (`CUSTOMER_CONVERSATIONS.md`) & retro (`RETRO.md`) | Interview template + technical bug/reversal/AI retro (`1–10` ratings & live calls pending) | Days 2–5 | **Template/draft implemented; user input pending** | Awaits 3 real interviews + developer ratings |
-| Vercel deploy, demo video (`DEMO_SCRIPT.md`) & Mobile Lighthouse >= 85/90/90 | Production HTTPS URL, deployed Lighthouse audit, walkthrough video, Day 6 `BUILD_LOG.md` | Day 6 | **Blocked on Vercel login + Supabase/Resend creds** | Live URL checks, green GitHub Actions on `main`, Lighthouse report |
+| Vercel deploy (`https://tokenwise-llm-cost-optimizer-kappa.vercel.app/`) & Mobile Lighthouse >= 85/90/90 | Live HTTPS URL verified E2E (`/` + `/optimizer` + Groq + `/report/[id]` fallback) & actual Mobile Lighthouse (`100` Perf, `96–100` A11y, `100` BP, `0` CLS) | Day 6 | **Production verified** *(Supabase/Resend env vars + demo video still pending)* | `docs/lighthouse/*.report.json`, `docs/screenshots/`, live browser E2E, `gh run` on `main` |
