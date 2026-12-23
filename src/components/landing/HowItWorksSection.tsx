@@ -61,7 +61,7 @@ export function HowItWorksSection() {
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <span className="font-mono text-xs font-semibold text-slate-400">
+                    <span className="font-mono text-xs font-semibold text-slate-600">
                       Step {item.step}
                     </span>
                   </div>

@@ -56,9 +56,9 @@ export function Navbar() {
         <Link
           href="/"
           className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
-          aria-label="TokenWise home"
         >
           <BrandMark />
+          <span className="sr-only"> home</span>
         </Link>
 
         <nav
