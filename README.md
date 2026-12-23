@@ -4,14 +4,14 @@
 
 TokenWise is a free LLM Cost Optimization and Intelligence Platform built for developers, engineering leads, and startup founders running production AI workloads. Visitors describe their current models, monthly volumes, and quality requirements to uncover defensible cost savings across model downgrades, prompt caching, batch processing, intelligent routing, and Meterline's committed-use API capacity—with no login or API keys required.
 
-> **Current Status:** Day 5 Product Polish, Security Hardening & Entrepreneurial Docs Completed (22 December 2026). MVP Features 1–6, HTTP security headers, `Inter` + `JetBrains Mono` design system, async Recharts code-splitting, **63 passing tests**, 7-viewport Chrome QA (`320px–1920px`), `GTM.md`, `UNIT_ECONOMICS.md`, and `METRICS.md` are verified. Live Supabase/Resend execution, Vercel production deployment, mobile Lighthouse audit, 3 genuine customer interviews (`CUSTOMER_CONVERSATIONS.md`), and final personal retrospective entries remain queued pending external credentials, Vercel auth, and genuine user input.
+> **Current Status:** Day 6 Production Audit & UI Refinement Completed (23 December 2026). Deployed live at **https://tokenwise-llm-cost-optimizer-kappa.vercel.app/** with Groq (`openai/gpt-oss-20b`) + Upstash Redis live-verified, Midnight Navy & Teal visual identity, interactive deterministic workload demo, live inline baseline estimator, `64` passing Vitest checks, `5` distinct Git development dates (`Dec 18, 20, 21, 22, 23`), and all mandatory founder docs (`GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`). Supabase, Resend, 3 genuine customer interviews (`CUSTOMER_CONVERSATIONS.md`), final retrospective self-ratings, and demo video remain pending external service keys / developer completion before tomorrow's submission deadline.
 
 ---
 
 ## Repository, Deployed URL & Demo
 
 - **GitHub Repository:** https://github.com/dakshjoshi10/tokenwise-llm-cost-optimizer
-- **Live Deployed URL:** *Pending Day 6 deployment to Vercel (not yet deployed).*
+- **Live Deployed URL:** https://tokenwise-llm-cost-optimizer-kappa.vercel.app/
 - **Demo Video:** *Reserved for Day 6 walkthrough recording.*
 - **Screenshots (`docs/screenshots/`):**
   - `docs/screenshots/00-landing-desktop.png` — Polished TokenWise landing page & illustrative preview (`1440px`)
@@ -30,7 +30,7 @@ TokenWise is a free LLM Cost Optimization and Intelligence Platform built for de
 
 ## Technology Stack
 
-- **Implemented & Live-Verified (Days 1–5):** Next.js 16 (App Router, `next/font/google` `Inter` & `JetBrains Mono`, `next/dynamic` Recharts code splitting, HTTP security headers), React 19, TypeScript (strict mode), Tailwind CSS v4, React Hook Form + `@hookform/resolvers`, Recharts, Lucide React, Zod, Vitest (`63` tests), ESLint, GitHub Actions, Groq Structured Outputs (`openai/gpt-oss-20b`), Upstash Redis REST Lua (atomic `$5/day` spend cap, per-lead concurrency send locks, IP/recipient/global rate limits).
+- **Implemented & Live-Verified (Days 1–6):** Next.js 16 (App Router, `next/font/google` `Inter` & `JetBrains Mono`, `next/dynamic` Recharts code splitting, HTTP security headers), React 19, TypeScript (strict mode), Tailwind CSS v4, React Hook Form + `@hookform/resolvers`, Recharts, Lucide React, Zod, Vitest (`64` tests), ESLint, GitHub Actions, Vercel Deployment, Groq Structured Outputs (`openai/gpt-oss-20b`), Upstash Redis REST Lua (atomic `$5/day` spend cap, per-lead concurrency send locks, IP/recipient/global rate limits).
 - **Implemented Awaiting Live Credentials (Days 4–5):** `@supabase/supabase-js` (Postgres `reports` & `leads` with RLS), `resend` (transactional HTML/text email delivery), `next/og` (`1200x630` dynamic social preview images).
 - **Entrepreneurial Docs & Pending Items:** `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `DEMO_SCRIPT.md`, plus `CUSTOMER_CONVERSATIONS.md` (awaiting 3 real interviews), `RETRO.md` (awaiting developer ratings), and Vercel production deployment + Mobile Lighthouse audit.
 
@@ -95,7 +95,7 @@ The application is designed for zero-configuration deployment on **Vercel** from
 - [MODEL_TIERS.md](./MODEL_TIERS.md) — Task-specific model quality tiers and benchmark citations
 - [LANDING_COPY.md](./LANDING_COPY.md) — Landing page copy and FAQ specification
 - [PROMPTS.md](./PROMPTS.md) — Plain-English extraction system prompt, strict JSON schema, and budget cap design
-- [TESTS.md](./TESTS.md) — Complete test inventory (63 automated tests) and execution guide
+- [TESTS.md](./TESTS.md) — Complete test inventory (64 automated tests) and execution guide
 - [GTM.md](./GTM.md) — Concrete go-to-market plan (455 words)
 - [UNIT_ECONOMICS.md](./UNIT_ECONOMICS.md) — LTV, CAC, funnel math, and $1M ARR path (570 words)
 - [METRICS.md](./METRICS.md) — North Star metric, 3 drivers, instrumentation, and pivot threshold (353 words)

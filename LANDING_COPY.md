@@ -1,8 +1,8 @@
 # TokenWise — Landing Page Copy
 
 **Product:** TokenWise (By Meterline)  
-**Last Updated:** 2026-12-18 (Day 1)  
-**Consistency Note:** Every headline, CTA, trust statement, and FAQ entry below matches the copy rendered on the Day 1 landing page (`src/app/page.tsx` and `src/components/landing/`).
+**Last Updated:** 2026-12-23 (Synced with Production Landing Page)  
+**Consistency Note:** Every headline, CTA, trust statement, and FAQ entry below matches the copy rendered on the production landing page (`src/app/page.tsx` and `src/components/landing/`).
 
 ---
 
@@ -53,13 +53,13 @@ Displayed with an explicit note that TokenWise is an independent analysis tool w
 3. Google Gemini
 4. Mistral
 5. DeepSeek
-6. Hosted open-weight models (provisionally Groq)
+6. Hosted open-weight models (Groq and Together AI)
 
 ---
 
 ## 4. How It Works (3 Steps)
 
-1. **Describe your AI workload** — Enter your models, monthly request volumes, token lengths, and quality tolerance manually—or describe them in plain English when intake launches.
+1. **Describe your AI workload** — Enter your models, monthly request volumes, token lengths, and quality tolerance manually—or describe them in plain English via live AI extraction for review before calculation.
 2. **Compare costs and optimization opportunities** — Deterministic pricing rules evaluate model downgrades, prompt caching, batch processing, routing, and committed capacity without double-counting.
 3. **Review and share your personalized savings report** — Inspect per-line recommendations, trade-offs, and lever breakdowns, then optionally save or share a PII-free report URL.
 
@@ -78,7 +78,7 @@ Displayed with an explicit note that TokenWise is an independent analysis tool w
 ## 6. Frequently Asked Questions (5 Questions)
 
 1. **Is my data stored?**  
-   No login is required to calculate your savings. Manual workload inputs stay locally in your browser's storage so your draft survives reloads; plain-English intake sends only your description to the extraction endpoint when requested. Database persistence for optional shareable report URLs is planned separately and will strip email and company names from public views.
+   No login is required to calculate savings. Manual workload inputs remain in your browser's local storage so drafts survive reloads, and plain-English intake sends only your description to the server extraction endpoint (protected by an atomic $5/day cap). Saving a shareable report URL or requesting an email breakdown stores a PII-stripped report snapshot when backend database storage is configured—never exposing emails, company names, or custom workload titles on public links.
 
 2. **How accurate is this?**  
    Every price in TokenWise traces directly to published provider rate cards with a recorded verification date, and cost math is strictly deterministic—never guessed by an LLM. That said, real-world bills depend on actual token distributions, cache hit rates, and reasoning-token variance, so treat every figure as a planning estimate rather than a guarantee.

@@ -1,8 +1,8 @@
 # TokenWise — Automated Test Suite & Verification Guide
 
-**Last Updated:** 2026-12-21  
+**Last Updated:** 2026-12-23  
 **Framework:** Vitest v5.1.2 (`jsdom` + `@testing-library/react`)  
-**Total Automated Coverage:** 9 test files · 63 passing tests (exceeds the assignment minimum of 8 tests: >= 5 cost engine + >= 2 LLM output validation)
+**Total Automated Coverage:** 9 test files · 64 passing tests (exceeds the assignment minimum of 8 tests: >= 5 cost engine + >= 2 LLM output validation)
 
 ---
 
@@ -66,16 +66,17 @@ Tests `handleIntakePost`, `handleIntakeStatus`, `budget-guard.ts`, and `intake-s
 1. Confirms `/optimizer` workspace removes all Day 1 development banners/roadmaps and displays manual + AI intake tabs.
 2. Exercises "Load example workload", verifies versioned `localStorage` persistence (`tokenwise.workloads.state`), computes optimization report, verifies KPI cards and per-workload recommendations, and toggles "+ Assumed 20% Meterline".
 3. Exercises AI extraction draft review flow (highlighting missing `avgInputTokens`, blocking unreviewed calculation with accessible `role="alert"`).
-4. Verifies workspace workload count pill (`1/15 workloads configured`), active mode indicator, and keyboard/click accessible `InfoHint` tooltip with Escape dismissal.
+4. Verifies workspace workload count pill (`1/15 workloads configured`), active mode indicator, `Configure -> Analyze -> Review -> Share` workflow stepper, live deterministic `Est. baseline` calculation, and keyboard/click accessible `InfoHint` tooltip with Escape dismissal.
 
 ### 4. `tests/pricing-catalog.test.ts` (4 tests)
 Validates six-provider coverage, verified/excluded distinctions (`includedInEngine`), and pricing schema invariants.
 
-### 5. `tests/landing-page.test.tsx` (4 tests)
+### 5. `tests/landing-page.test.tsx` (5 tests)
 1. Verifies hero headline/subheadline word limits and `/optimizer` CTA links.
 2. Verifies illustrative sample report labels and reconciled math (`$1,620 -> $252.50 -> $202.00`).
 3. Verifies 6 required providers and 5 required FAQ questions.
 4. Verifies accessible mobile navigation drawer toggle (`aria-expanded`) and strict HTTP security headers in `next.config.ts`.
+5. Verifies removal of stale "planned" Day 1 copy and interactive deterministic scenario tab switching + `/optimizer?preset=rag_assistant` link generation.
 
 ### 6. `tests/sample-report.test.ts` (1 test)
 Verifies arithmetic reconciliation of the landing-page illustrative hero report (`$1,620 -> $252.50 -> $202.00`).
