@@ -16,8 +16,9 @@ export function FinalCtaSection() {
             See where your LLM spend actually goes
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            Explore our verified six-provider pricing catalog and prepare your
-            workload breakdown—no signup, no API keys, transparent math.
+            Configure your AI workloads manually or describe them in plain English
+            to uncover verified model, caching, batch, and routing savings—with no
+            signup and no API keys.
           </p>
           <div className="mt-7 flex justify-center">
             <Link

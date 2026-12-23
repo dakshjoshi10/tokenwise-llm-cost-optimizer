@@ -169,6 +169,8 @@ describe("TokenWise /optimizer live workspace & results dashboard", () => {
 
     expect(screen.getByText(/1\/15 workloads configured/i)).toBeTruthy();
     expect(screen.getByText(/Manual Configuration/i)).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: /Calculator workflow steps/i })).toBeTruthy();
+    expect(screen.getByText(/Est\. baseline:/i)).toBeTruthy();
 
     const hintBtn = screen.getByRole("button", {
       name: /Explain repeated prompt prefix/i,

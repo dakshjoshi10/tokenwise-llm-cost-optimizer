@@ -4,6 +4,7 @@ import { FaqSection } from "@/components/landing/FaqSection";
 import { FinalCtaSection } from "@/components/landing/FinalCtaSection";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
+import { InteractiveScenarioDemo } from "@/components/landing/InteractiveScenarioDemo";
 import { MethodologySection } from "@/components/landing/MethodologySection";
 import { OptimizationLeversSection } from "@/components/landing/OptimizationLeversSection";
 import { ProvidersSection } from "@/components/landing/ProvidersSection";
@@ -15,6 +16,7 @@ export default function HomePage() {
       <main className="flex-1">
         <HeroSection />
         <ProvidersSection />
+        <InteractiveScenarioDemo />
         <HowItWorksSection />
         <OptimizationLeversSection />
         <MethodologySection />

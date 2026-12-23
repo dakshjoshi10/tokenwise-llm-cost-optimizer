@@ -52,3 +52,10 @@ pre,
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+.bg-grid-subtle {
+  background-image:
+    linear-gradient(to right, rgb(226 232 240 / 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(226 232 240 / 0.45) 1px, transparent 1px);
+  background-size: 32px 32px;
+}

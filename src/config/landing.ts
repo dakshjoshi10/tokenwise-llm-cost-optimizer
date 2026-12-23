@@ -88,7 +88,7 @@ export const LANDING_FAQ_ITEMS = [
   {
     question: "Is my data stored?",
     answer:
-      "No login is required to calculate your savings. Manual workload inputs stay locally in your browser's storage so your draft survives reloads; plain-English intake sends only your description to the extraction endpoint when requested. Database persistence for optional shareable report URLs is planned separately and will strip email and company names from public views.",
+      "No login is required to calculate savings. Manual workload inputs remain in your browser's local storage so drafts survive reloads, and plain-English intake sends only your description to the server extraction endpoint (protected by an atomic $5/day cap). Saving a shareable report URL or requesting an email breakdown stores a PII-stripped report snapshot when backend database storage is configured—never exposing emails, company names, or custom workload titles on public links.",
   },
   {
     question: "How accurate is this?",

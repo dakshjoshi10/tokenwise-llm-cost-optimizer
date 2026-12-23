@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Calculator,
@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { calculateOptimizationReport } from "@/lib/optimization";
+import { getScenarioPresetById } from "@/config/scenarios";
 import type { OptimizationReport } from "@/lib/optimization/types";
 import {
   clearWorkloadState,
@@ -34,10 +35,18 @@ import { ResultsDashboard } from "@/components/results/ResultsDashboard";
 
 type InputMode = "manual" | "ai";
 
+const subscribeEmpty = () => () => {};
+
 export function OptimizerWorkspace() {
   const [inputMode, setInputMode] = useState<InputMode>("manual");
   const hasLoadedStorageRef = useRef(false);
   const [storageNotice, setStorageNotice] = useState<string | null>(null);
+  const urlPresetId = useSyncExternalStore(
+    subscribeEmpty,
+    () => new URLSearchParams(window.location.search).get("preset"),
+    () => null,
+  );
+  const activeUrlPreset = getScenarioPresetById(urlPresetId);
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [report, setReport] = useState<OptimizationReport | null>(null);
   const [viewStage, setViewStage] = useState<"editor" | "results">("editor");
@@ -74,15 +83,22 @@ export function OptimizerWorkspace() {
   const watchedWorkloads = useWatch({ control, name: "workloads" });
   const watchedAssumptions = useWatch({ control, name: "assumptions" });
 
-  // Load persisted client workloads safely after mount to avoid hydration mismatch
+  // Load persisted client workloads or ?preset= scenario safely after mount
   useEffect(() => {
     const loaded = loadWorkloadState();
-    reset({
-      workloads: loaded.workloads,
-      assumptions: loaded.assumptions,
-    });
+    if (activeUrlPreset) {
+      reset({
+        workloads: [{ ...activeUrlPreset.workload }],
+        assumptions: loaded.assumptions,
+      });
+    } else {
+      reset({
+        workloads: loaded.workloads,
+        assumptions: loaded.assumptions,
+      });
+    }
     hasLoadedStorageRef.current = true;
-  }, [reset]);
+  }, [activeUrlPreset, reset]);
 
   // Auto-save edits to versioned localStorage once initial storage load finishes
   useEffect(() => {
@@ -238,6 +254,38 @@ export function OptimizerWorkspace() {
           </button>
         )}
       </header>
+
+      {/* Workflow Progress Stepper: Configure -> Analyze -> Review -> Share */}
+      <nav aria-label="Calculator workflow steps" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-2xs">
+        <ol className="grid grid-cols-2 gap-2 text-xs font-medium sm:grid-cols-4">
+          {[
+            { num: "1", label: "Configure", active: viewStage === "editor" },
+            { num: "2", label: "Analyze", active: viewStage === "editor" },
+            { num: "3", label: "Review", active: viewStage === "results" },
+            { num: "4", label: "Share", active: viewStage === "results" },
+          ].map((step) => (
+            <li
+              key={step.label}
+              className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 ${
+                step.active
+                  ? "bg-teal-50/80 font-semibold text-teal-900"
+                  : "text-slate-500"
+              }`}
+            >
+              <span
+                className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+                  step.active
+                    ? "bg-[#080F1E] text-white"
+                    : "bg-slate-100 text-slate-600"
+                }`}
+              >
+                {step.num}
+              </span>
+              <span>{step.label}</span>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
       {viewStage === "results" && report ? (
         <ResultsDashboard

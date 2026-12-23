@@ -14,7 +14,7 @@ const PILLARS = [
   {
     icon: Calculator,
     title: "Strictly deterministic math",
-    body: "Cost breakdowns and model recommendations are computed by deterministic TypeScript logic. An LLM is planned solely to help convert plain-English descriptions into editable form fields—with full manual fallback.",
+    body: "Cost breakdowns and model recommendations are computed strictly by deterministic TypeScript code. Live Groq AI extraction helps convert plain-English descriptions into editable form fields—always reviewed by you first, bounded by a $5/day cap, and backed by full manual fallback.",
   },
   {
     icon: AlertCircle,

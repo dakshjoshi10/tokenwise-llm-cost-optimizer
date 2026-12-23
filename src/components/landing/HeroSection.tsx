@@ -4,11 +4,16 @@ import { SampleReportPreview } from "@/components/landing/SampleReportPreview";
 
 export function HeroSection() {
   return (
-    <section className="border-b border-slate-200/80 bg-gradient-to-b from-slate-50/80 to-white">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 py-8 sm:px-6 sm:py-10 md:py-12 lg:grid-cols-12 lg:gap-10">
+    <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-slate-50 via-white to-teal-50/20">
+      <div
+        aria-hidden="true"
+        className="bg-grid-subtle pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,white_60%,transparent)]"
+      />
+      <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 md:py-14 lg:grid-cols-12 lg:gap-10">
         <div className="min-w-0 space-y-5 lg:col-span-5">
-          <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800">
-            <span>LLM Cost Intelligence &amp; Optimization</span>
+          <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-teal-200 bg-teal-50/90 px-3 py-1 text-xs font-semibold text-teal-800">
+            <span className="h-1.5 w-1.5 rounded-full bg-teal-600" />
+            <span>Intelligence shouldn&apos;t come with an inflated bill</span>
           </div>
 
           <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-5xl">

@@ -129,7 +129,7 @@ export function renderReportOgElement(report: SanitizedPublicReport | null) {
           gap: "20px",
           padding: "32px 36px",
           borderRadius: "20px",
-          background: "#0f172a",
+          background: "#080F1E",
           color: "#ffffff",
         }}
       >
@@ -142,7 +142,7 @@ export function renderReportOgElement(report: SanitizedPublicReport | null) {
             <span style={{ fontSize: "16px", color: "#cbd5e1" }}>
               Estimated monthly savings
             </span>
-            <span style={{ fontSize: "58px", fontWeight: 700, color: "#5eead4" }}>
+            <span style={{ fontSize: "58px", fontWeight: 700, color: "#34D399" }}>
               {`${formatCompactUsd(report.monthlySavingsUsd)}/mo`}
             </span>
           </div>

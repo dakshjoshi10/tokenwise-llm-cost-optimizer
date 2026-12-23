@@ -221,12 +221,12 @@ export function ResultsDashboard({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-5 shadow-xs">
-          <p className="text-xs font-semibold text-teal-900">Monthly savings</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-teal-950 tabular-nums">
+        <div className="rounded-2xl border border-[#080F1E] bg-[#080F1E] p-5 text-white shadow-xs">
+          <p className="text-xs font-semibold text-slate-300">Monthly savings</p>
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#34D399] tabular-nums">
             {formatUsdExact(displayedMonthlySavingsUsd)}
           </p>
-          <p className="mt-1 text-xs text-teal-800">
+          <p className="mt-1 text-xs text-slate-300">
             Reconciled across all levers
           </p>
         </div>

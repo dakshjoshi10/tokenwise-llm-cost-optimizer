@@ -84,4 +84,22 @@ describe("TokenWise Day 1 landing page", () => {
     expect(headerNames).toContain("referrer-policy");
     expect(headerNames).toContain("permissions-policy");
   });
+
+  it("renders interactive deterministic scenario demo cleanly without stale 'planned' copy", () => {
+    render(<HomePage />);
+
+    // Confirm stale Day 1 "planned" statements were removed
+    expect(screen.queryByText(/when intake launches/i)).toBeNull();
+    expect(screen.queryByText(/An LLM is planned solely/i)).toBeNull();
+    expect(screen.queryByText(/Database persistence for optional shareable report URLs is planned separately/i)).toBeNull();
+
+    // Interactive scenario preset switching updates deterministic math & calculator link
+    const ragTab = screen.getByRole("tab", { name: /RAG Assistant/i });
+    fireEvent.click(ragTab);
+    expect(ragTab.getAttribute("aria-selected")).toBe("true");
+    const presetLink = screen.getByRole("link", {
+      name: /Customize this scenario in calculator/i,
+    });
+    expect(presetLink.getAttribute("href")).toBe("/optimizer?preset=rag_assistant");
+  });
 });

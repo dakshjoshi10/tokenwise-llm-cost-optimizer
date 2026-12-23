@@ -2,6 +2,10 @@
 
 import { Copy, Trash2 } from "lucide-react";
 import { InfoHint } from "@/components/ui/InfoHint";
+import {
+  calculateBaseCostComponents,
+  resolveEffectiveRates,
+} from "@/lib/optimization/baseline";
 import type {
   FieldErrors,
   UseFormRegister,
@@ -10,6 +14,7 @@ import type {
 } from "react-hook-form";
 import { getEngineModels, getModelById } from "@/lib/pricing/catalog";
 import {
+  DEFAULT_OPTIMIZATION_ASSUMPTIONS,
   QUALITY_REQUIREMENT_OPTIONS,
   TASK_CATEGORY_OPTIONS,
   type OptimizerWorkspaceInput,
@@ -58,10 +63,41 @@ export function WorkloadCard({
 }: WorkloadCardProps) {
   const provider = watch(`workloads.${index}.provider`);
   const modelId = watch(`workloads.${index}.modelId`);
+  const monthlyRequests = watch(`workloads.${index}.monthlyRequests`);
+  const avgInputTokens = watch(`workloads.${index}.avgInputTokens`);
+  const avgOutputTokens = watch(`workloads.${index}.avgOutputTokens`);
   const workloadErrors = errors?.[index];
 
   const availableModels = ENGINE_MODELS.filter((m) => m.provider === provider);
   const selectedModel = getModelById(modelId);
+
+  let liveBaselineUsd: number | null = null;
+  if (
+    selectedModel &&
+    selectedModel.includedInEngine &&
+    Number.isFinite(monthlyRequests) &&
+    monthlyRequests > 0 &&
+    Number.isFinite(avgInputTokens) &&
+    avgInputTokens > 0 &&
+    Number.isFinite(avgOutputTokens) &&
+    avgOutputTokens >= 0
+  ) {
+    const rates = resolveEffectiveRates(
+      selectedModel,
+      avgInputTokens,
+      DEFAULT_OPTIMIZATION_ASSUMPTIONS,
+    );
+    if (rates) {
+      liveBaselineUsd = calculateBaseCostComponents(
+        {
+          monthlyRequests,
+          avgInputTokens,
+          avgOutputTokens,
+        },
+        rates,
+      ).totalUsd;
+    }
+  }
 
   const handleProviderChange = (nextProvider: ProviderId) => {
     setValue(`workloads.${index}.provider`, nextProvider, {
@@ -217,6 +253,18 @@ export function WorkloadCard({
                 ? "0% text discount"
                 : "Unsupported"}
           </span>
+          {liveBaselineUsd !== null && (
+            <span className="ml-auto rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono font-semibold text-slate-900 tabular-nums">
+              Est. baseline:{" "}
+              {liveBaselineUsd.toLocaleString("en-US", {
+                style: "currency",
+                currency: "USD",
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+              /mo
+            </span>
+          )}
         </div>
       )}
 
