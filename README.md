@@ -2,17 +2,29 @@
 
 [![CI](https://github.com/dakshjoshi10/tokenwise-llm-cost-optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/dakshjoshi10/tokenwise-llm-cost-optimizer/actions/workflows/ci.yml)
 
-TokenWise is a free LLM Cost Optimization and Intelligence Platform built for developers, engineering leads, and startup founders running production AI workloads. Visitors describe their current models, monthly volumes, and quality requirements to uncover defensible cost savings across model downgrades, prompt caching, batch processing, intelligent routing, and Meterline's committed-use API capacity—with no login or API keys required.
+**Candidate:** Daksh Joshi · **Track:** Credex Web Development Internship (Round 1 — Meterline)
 
-> **Current Status:** Day 6 Production Audit & UI Refinement Completed (23 December 2026). Deployed live at **https://tokenwise-llm-cost-optimizer-kappa.vercel.app/** with Groq (`openai/gpt-oss-20b`) + Upstash Redis live-verified, Midnight Navy & Teal visual identity, interactive deterministic workload demo, live inline baseline estimator, `64` passing Vitest checks, `5` distinct Git development dates (`Dec 18, 20, 21, 22, 23`), and all mandatory founder docs (`GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`). Supabase, Resend, 3 genuine customer interviews (`CUSTOMER_CONVERSATIONS.md`), final retrospective self-ratings, and demo video remain pending external service keys / developer completion before tomorrow's submission deadline.
+TokenWise is a free LLM Cost Optimization and Intelligence Platform built for developers, engineering leads, and startup founders running production AI workloads. Most engineering teams pick a flagship model at launch and leave every workload—including high-volume ticket tagging and simple extraction—on uncached frontier calls without batching or routing. TokenWise solves this by converting plain-English or structured workload configurations into an auditable monthly/annual spend breakdown, pairing verified provider rate cards with task-specific quality tiers so teams capture defensible savings without risking output reliability.
+
+> **Release & Integration Status (24 December 2026):** Deployed live at **https://tokenwise-llm-cost-optimizer-kappa.vercel.app/** with Groq (`openai/gpt-oss-20b`), Upstash Redis `$5/day` atomic budget/rate guards, **64 passing automated tests**, Mobile Lighthouse **100 / 96–100 / 100**, and all six MVP features implemented in code. Live Supabase persistence, live Resend email delivery, 3 genuine customer interviews (`CUSTOMER_CONVERSATIONS.md`), personal `RETRO.md` ratings / `BUILD_LOG.md` hours, and demo video recording await external service credentials / candidate inputs prior to Google Form submission.
 
 ---
 
 ## Repository, Deployed URL & Demo
 
+- **Candidate:** Daksh Joshi
 - **GitHub Repository:** https://github.com/dakshjoshi10/tokenwise-llm-cost-optimizer
 - **Live Deployed URL:** https://tokenwise-llm-cost-optimizer-kappa.vercel.app/
-- **Demo Video:** *Reserved for Day 6 walkthrough recording.*
+- **Demo Video:** *Not yet recorded — final 2m 30s walkthrough script in [DEMO_SCRIPT.md](./DEMO_SCRIPT.md).*
+
+### Core MVP Features (All 6 Implemented)
+
+1. **Multi-Line Workload Input & 6-Provider Catalog:** Supports OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and hosted open-weight inference (Groq + Together AI) with versioned `localStorage` persistence, interactive 4-scenario landing explorer, and live inline deterministic baseline estimates (`WorkloadCard`).
+2. **Plain-English AI Intake (`POST /api/intake`):** Powered by Groq (`openai/gpt-oss-20b`) structured JSON output validated with Zod; surfaces `Explicit` / `Inferred` / `Missing` provenance badges for review before any cost calculation, with full manual fallback.
+3. **Deterministic 5-Lever Cost Engine (`src/lib/optimization/`):** Evaluates model downgrade, prompt caching, async 24h batching, intelligent routing, and Meterline's optional 20% committed-capacity scenario strictly sequentially with zero double-counting.
+4. **Financial Analytics Results Dashboard:** Executive KPI cards (`tabular-nums`), lazy-loaded Recharts comparisons with accessible table equivalents, top-3 eligible alternatives backed by `MODEL_TIERS.md`, and assignment threshold CTAs (`>$1k`, `$50–$1k`, `<$50`, `$0`).
+5. **Lead Capture & Multi-Tier Abuse Guards (`POST /api/leads`):** Post-value lead capture separated cleanly into Supabase PostgreSQL (`leads` with RLS) paired with Resend transactional HTML/plain-text emails, protected by Upstash Redis per-IP, per-recipient, global daily caps, and per-lead atomic send locks (`tokenwise:lock:email:<leadId>`).
+6. **PII-Stripped Public Reports & Dynamic OG Cards (`/report/[id]`):** Immutable snapshots stripped via allowlist sanitizer (`Workload N — <Task Label>`) with dynamic 1200×630 PNG social cards (`/report/[id]/opengraph-image`).
 - **Screenshots (`docs/screenshots/`):**
   - `docs/screenshots/00-landing-desktop.png` — Polished TokenWise landing page & illustrative preview (`1440px`)
   - `docs/screenshots/00b-landing-mobile.png` — Responsive mobile landing layout & hamburger nav (`390px`)
@@ -30,9 +42,9 @@ TokenWise is a free LLM Cost Optimization and Intelligence Platform built for de
 
 ## Technology Stack
 
-- **Implemented & Live-Verified (Days 1–6):** Next.js 16 (App Router, `next/font/google` `Inter` & `JetBrains Mono`, `next/dynamic` Recharts code splitting, HTTP security headers), React 19, TypeScript (strict mode), Tailwind CSS v4, React Hook Form + `@hookform/resolvers`, Recharts, Lucide React, Zod, Vitest (`64` tests), ESLint, GitHub Actions, Vercel Deployment, Groq Structured Outputs (`openai/gpt-oss-20b`), Upstash Redis REST Lua (atomic `$5/day` spend cap, per-lead concurrency send locks, IP/recipient/global rate limits).
-- **Implemented Awaiting Live Credentials (Days 4–5):** `@supabase/supabase-js` (Postgres `reports` & `leads` with RLS), `resend` (transactional HTML/text email delivery), `next/og` (`1200x630` dynamic social preview images).
-- **Entrepreneurial Docs & Pending Items:** `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `DEMO_SCRIPT.md`, plus `CUSTOMER_CONVERSATIONS.md` (awaiting 3 real interviews), `RETRO.md` (awaiting developer ratings), and Vercel production deployment + Mobile Lighthouse audit.
+- **Implemented & Live-Verified on Production (2026-12-24):** Next.js 16 (App Router, `next/font/google` `Inter` & `JetBrains Mono`, `next/dynamic` Recharts code splitting, HTTP security headers), React 19, TypeScript (strict mode), Tailwind CSS v4, React Hook Form + `@hookform/resolvers`, Recharts, Lucide React, Zod, Vitest (`64` tests), ESLint, GitHub Actions, Vercel Deployment (`https://tokenwise-llm-cost-optimizer-kappa.vercel.app/`), Groq Structured Outputs (`openai/gpt-oss-20b`), Upstash Redis REST Lua (atomic `$5/day` spend cap, per-lead concurrency send locks, IP/recipient/global rate limits).
+- **Implemented & Contract-Verified (Awaiting Supabase & Resend Runtime Keys):** `@supabase/supabase-js` (Postgres `reports` & `leads` with fail-closed RLS in `supabase/migrations/20261221_001_reports_and_leads.sql`), `resend` (transactional HTML/text email delivery), `next/og` (`1200x630` dynamic social preview images).
+- **Documentation & Pending Candidate Items:** `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `DEMO_SCRIPT.md`, and `SUBMISSION_DETAILS.md` completed; `CUSTOMER_CONVERSATIONS.md` (3 real interviews), `RETRO.md` Question 5 ratings, `BUILD_LOG.md` hours, and demo video recording await candidate inputs.
 
 ---
 
@@ -92,7 +104,7 @@ Deployed live on **Vercel** from the `main` branch (`https://tokenwise-llm-cost-
 2. **Typed Static Pricing Catalog as Single Source of Truth:** Storing verified provider rates in a Zod-validated TypeScript catalog (`src/lib/pricing/catalog.ts`) ensures build-time type safety and sub-millisecond calculations without external API dependencies, requiring manual updates when providers revise prices.
 3. **Explicit Exclusion of Unverified / Enterprise-Only Entries:** Where providers show ambiguity (DeepSeek offering 2 active models instead of 3; Groq moving Meta Llama models to Enterprise/Contact Sales), we exclude unverified/custom rates from automated math rather than guessing prices, sacrificing breadth for defensible accuracy.
 4. **Atomic Redis Budget Reservation Over In-Memory Counters:** Implementing an atomic Redis Lua microdollar reservation (`src/lib/ai/budget-guard.ts`) prevents concurrent serverless requests from exceeding the $5/day LLM spending cap and fails closed (`503`) if shared Redis credentials are missing.
-5. **No-Login Public Report Split (`reports` vs `leads`):** Separating anonymous workload snapshots from optional lead PII in the planned schema allows shareable `/report/[id]` URLs without exposing emails or company names, adding a small relational join for internal follow-ups.
+5. **No-Login Public Report Split (`reports` vs `leads`):** Separating anonymous workload snapshots (`public.reports`) from optional lead PII (`public.leads`) via strict RLS (`supabase/migrations/20261221_001_reports_and_leads.sql`) allows shareable `/report/[id]` URLs without exposing emails or company names, adding a small relational join for internal follow-ups.
 
 ---
 
@@ -109,7 +121,8 @@ Deployed live on **Vercel** from the `main` branch (`https://tokenwise-llm-cost-
 - [METRICS.md](./METRICS.md) — North Star metric, 3 drivers, instrumentation, and pivot threshold (353 words)
 - [CUSTOMER_CONVERSATIONS.md](./CUSTOMER_CONVERSATIONS.md) — Discovery interview records *(pending real user interviews)*
 - [RETRO.md](./RETRO.md) — Engineering retrospective *(personal self-ratings pending confirmation)*
-- [DEMO_SCRIPT.md](./DEMO_SCRIPT.md) — 2m 30s walkthrough script *(recording pending Vercel deploy)*
+- [DEMO_SCRIPT.md](./DEMO_SCRIPT.md) — 2m 30s walkthrough script *(recording pending)*
+- [SUBMISSION_DETAILS.md](./SUBMISSION_DETAILS.md) — Copy-ready Google Form submission answers & blocker ledger
 - [docs/INTEGRATION_SETUP.md](./docs/INTEGRATION_SETUP.md) — Supabase SQL migrations, RLS, Resend domain & rate-limit setup guide
 - [BUILD_LOG.md](./BUILD_LOG.md) — Daily engineering log
 - [docs/REQUIREMENTS.md](./docs/REQUIREMENTS.md) — Official assignment requirements & Day 1–6 tracker

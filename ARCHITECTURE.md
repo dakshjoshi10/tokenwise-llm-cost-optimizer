@@ -1,7 +1,8 @@
 # TokenWise — System Architecture
 
 **Product:** TokenWise (By Meterline)  
-**Status:** Day 4 Complete (2026-12-21) — All six mandatory MVP features are implemented cleanly: landing page (`/`), persistent multi-workload optimizer (`/optimizer`), deterministic 5-lever cost engine, live Groq + Upstash Redis plain-English intake (`POST /api/intake`), Recharts results dashboard, Supabase PostgreSQL migrations + RLS (`supabase/migrations/20261221_001_reports_and_leads.sql`), server-side report creation (`POST /api/reports`), threshold-aware lead capture + Resend transactional email (`POST /api/leads`), PII-stripped public reports (`/report/[id]`), and dynamic `next/og` social cards (`/report/[id]/opengraph-image`). Verified by 58 passing automated tests; live Supabase and Resend API calls await runtime credentials in `.env.local`.
+**Production URL:** https://tokenwise-llm-cost-optimizer-kappa.vercel.app/  
+**Status:** Final Release Architecture (2026-12-24) — Deployed on Vercel (`main`) with all six mandatory MVP features implemented cleanly: landing page (`/`), persistent multi-workload optimizer (`/optimizer`), deterministic 5-lever cost engine, live Groq + Upstash Redis plain-English intake (`POST /api/intake`), lazy-loaded Recharts results dashboard, Supabase PostgreSQL migrations + RLS (`supabase/migrations/20261221_001_reports_and_leads.sql`), server-side report creation (`POST /api/reports`), threshold-aware lead capture + Resend transactional email (`POST /api/leads`), PII-stripped public reports (`/report/[id]`), and dynamic `next/og` social cards (`/report/[id]/opengraph-image`). Verified by **64 passing automated tests** and production Mobile Lighthouse (`100` Perf, `96–100` A11y, `100` BP); live Supabase persistence and Resend API calls await runtime credentials in `.env.local` and Vercel Project Settings.
 
 ---
 
@@ -13,16 +14,16 @@ TokenWise is a free, no-login LLM Cost Optimization and Intelligence Platform bu
 
 ## 2. Implemented vs. Pending Credentials Boundary
 
-| Layer / Capability | Current Status (2026-12-21) | Target / Verification |
+| Layer / Capability | Current Status (2026-12-24) | Target / Verification |
 | :--- | :--- | :--- |
-| Next.js App Router shell, landing page (`/`) | **Implemented & live verified** | Chrome QA + Vitest |
-| Typed provider pricing catalog (`src/lib/pricing/catalog.ts`) | **Implemented & live verified** | Live audited `2026-12-18` + Zod tests |
-| Multi-line structured workload form + versioned `localStorage` persistence | **Implemented & live verified** | `OptimizerWorkspace` + reload QA |
-| Deterministic cost engine (`src/lib/optimization/`, 5 non-overlapping levers) | **Implemented & live verified** | 16 unit tests (`tests/cost-engine.test.ts`) |
-| Plain-English AI intake API (`POST /api/intake`, Groq + Upstash Redis) | **Implemented & live verified** | Live Groq + live Upstash QA + 15 tests |
-| Results dashboard, Recharts charts, threshold CTAs (`$0/$49.99/$50/$1k`) | **Implemented & live verified** | Chrome `320px–1440px` QA + tests |
-| Report persistence, lead capture & Resend email (`POST /api/reports`, `POST /api/leads`) | **Implemented; awaiting live Supabase/Resend creds** | Fails closed `503` without DB creds; 12 unit tests + browser validation QA |
-| Public `/report/[id]` + dynamic `next/og` `/report/[id]/opengraph-image` | **Implemented; awaiting live Supabase creds** | Live `1200x630` PNG verification + metadata/privacy tests |
+| Next.js App Router shell, landing page (`/`) | **Production verified on Vercel** | Mobile Lighthouse `100/96/100/100` + Vitest (`5` tests) |
+| Typed provider pricing catalog (`src/lib/pricing/catalog.ts`) | **Live verified (`2026-12-23`)** | Verified `HTTP 200` on 7 official provider URLs + Zod tests |
+| Multi-line structured workload form + versioned `localStorage` | **Production verified on Vercel** | `?preset=` demo handoff + inline baseline + Vitest (`4` tests) |
+| Deterministic cost engine (`src/lib/optimization/`, 5 non-overlapping levers) | **Production & unit verified** | `16` unit tests (`tests/cost-engine.test.ts`) |
+| Plain-English AI intake API (`POST /api/intake`, Groq + Upstash Redis) | **Production verified on Vercel** | Live Groq E2E on Vercel + `15` unit tests (`tests/ai-intake.test.ts`) |
+| Results dashboard, async Recharts charts, threshold CTAs (`$0/$49.99/$50/$1k`) | **Production verified on Vercel** | 4 Recharts SVGs on Vercel + 7-viewport Chrome QA + threshold tests |
+| Report persistence, lead capture & Resend email (`POST /api/reports`, `POST /api/leads`) | **Implemented & unit/Redis-verified; blocked on Supabase/Resend creds** | Fails closed `503` in prod & local; live Upstash locks (`1/5`); `16` tests |
+| Public `/report/[id]` + dynamic `next/og` `/report/[id]/opengraph-image` | **Fallback production-verified (`1200x630`); DB reads blocked on Supabase creds** | Mobile Lighthouse `100/100/100` on `/report/sampleReport1234` + PNG tests |
 
 ---
 
@@ -66,9 +67,9 @@ flowchart TD
 | **Next.js 16 (App Router) + React 19** | Unified full-stack framework: static landing/optimizer shells, Server Route Handlers (`POST /api/intake`) keeping keys server-side, planned `next/og` cards, zero-config Vercel deploy. | Separate Vite SPA + Express backend (rejected: unnecessary dual-repo/CORS overhead). |
 | **TypeScript (strict mode)** | Prevents token-unit mismatches (`per1M`), enforces non-null pricing checks (`noUncheckedIndexedAccess`), and shares schemas cleanly across UI, engine, API, and tests. | Plain JavaScript (rejected: high risk of silent `NaN` or missing-field math bugs). |
 | **React Hook Form + Zod + Tailwind v4 + Recharts + Lucide** | Accessible multi-workload state with strict `zodResolver` validation, deterministic responsive charting with table equivalents, and minimal CSS runtime overhead. | Heavy component suites (rejected: bloated client bundle hurts mobile Lighthouse). |
-| **Vitest + JSDOM + Testing Library** | Native TypeScript/ESM test suite verifying 15 deterministic cost invariants and 13 mocked AI/budget edge cases without spending API credits. | Jest (rejected: slower ESM setup with Next.js 16). |
-| **Groq (`openai/gpt-oss-20b`) + Upstash Redis REST Lua** | Sub-0.2¢ constrained `json_schema` strict extraction paired with atomic cross-instance Lua microdollar reservations enforcing the hard `$5/day` cap. | In-memory Map counters (rejected: unsafe across concurrent lambdas). |
-| **Planned (Day 4): Supabase Postgres + Resend** | Managed persistent storage separating PII (`leads`) from public snapshots (`reports`) plus transactional report links. | Client-only sharing (rejected: cannot strip PII server-side or trigger emails). |
+| **Vitest + JSDOM + Testing Library** | Native TypeScript/ESM test suite verifying 16 deterministic cost invariants, 15 AI/budget edge cases, and 33 UI/persistence/email/OG tests without spending API credits. | Jest (rejected: slower ESM setup with Next.js 16). |
+| **Groq (`openai/gpt-oss-20b`) + Upstash Redis REST Lua** | Sub-0.2¢ constrained JSON extraction paired with atomic cross-instance Lua microdollar reservations enforcing the hard `$5/day` cap + per-lead email locks. | In-memory Map counters (rejected: unsafe across concurrent lambdas). |
+| **Supabase Postgres + Resend** | Managed persistent storage separating PII (`leads`) from public snapshots (`reports`) with fail-closed RLS (`supabase/migrations/`) plus transactional report links. | Client-only sharing (rejected: cannot strip PII server-side or trigger emails). |
 
 ---
 

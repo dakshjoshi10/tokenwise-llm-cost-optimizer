@@ -2,7 +2,7 @@
 
 **Source of Truth:** `Web Dev Assignment 2026 Credex.pdf` (Round 1 | Meterline (fictional company) | Project: LLM Cost Optimizer | 6-day take-home)  
 **Development Window:** 18 December 2026 – 24 December 2026, 11:59 PM IST  
-**Last Updated:** 2026-12-23 (Day 6 — Production Verified & Lighthouse Audited)
+**Last Updated:** 2026-12-24 (Final Submission Audit — Code Complete; External Supabase/Resend Keys & Candidate Inputs Pending)
 
 ---
 
@@ -128,7 +128,7 @@
 | Premium SaaS landing page + `LANDING_COPY.md` | Original light-mode UI, semantic HTML, responsive layout | Day 1 | **Implemented and verified** | Headless Chrome QA (`320px–1440px`), console/overflow check, Vitest |
 | Official pricing research (`PRICING_SOURCES.md` + typed catalog) | Official URLs & verified rates for 6 provider categories + Zod schema | Day 1 | **Implemented and verified** | Cross-checked live docs + Zod catalog unit tests (`4` tests) |
 | Model quality research (`MODEL_TIERS.md` + `model-tiers.ts`) | Task-specific tiering matrix backed by AA v5 & provider docs | Day 1–2 | **Implemented and verified** | Direct citations + engine tier enforcement tests |
-| System architecture (`ARCHITECTURE.md`), CI (`.github/workflows/ci.yml`), `PROMPTS.md`, `TESTS.md`, `docs/INTEGRATION_SETUP.md` | Mermaid architecture, atomic $5/day cap design, RLS & multi-tier email security docs, CI pipeline | Days 1–4 | **Implemented and verified** | CI workflow on `main` + `TESTS.md` (`61` passing tests) |
+| System architecture (`ARCHITECTURE.md`), CI (`.github/workflows/ci.yml`), `PROMPTS.md`, `TESTS.md`, `SUBMISSION_DETAILS.md`, `docs/INTEGRATION_SETUP.md` | Mermaid architecture, atomic $5/day cap design, RLS & multi-tier email security docs, CI pipeline, submission answers | Days 1–6 | **Implemented and verified** | CI workflow on `main` + `TESTS.md` (`64` passing tests) |
 | Customer discovery prep (`docs/CUSTOMER_INTERVIEW_GUIDE.md`) | 10–15 min neutral guide + quote capture template | Day 1 | **Implemented (prep)**; real interviews **Not implemented** | Checklist against PDF conversation requirements |
 | Feature 1: Multi-line workload form + reload persistence | React Hook Form + `useWatch` + Zod + versioned `localStorage` on `/optimizer` | Day 2 | **Implemented and verified** | `tests/optimizer-page.test.tsx` + headless Chrome reload QA |
 | Feature 3: Deterministic cost engine | Pure TS modules under `src/lib/optimization/` (downgrade, cache, batch, routing on `[B]` models, 20% Meterline, non-double-counting) | Day 2 | **Implemented and verified** | `16` deterministic unit tests in `tests/cost-engine.test.ts` |
