@@ -124,6 +124,7 @@ Deployed live on **Vercel** from the `main` branch (`https://tokenwise-llm-cost-
 - [DEMO_SCRIPT.md](./DEMO_SCRIPT.md) — 2m 30s walkthrough script *(recording pending)*
 - [SUBMISSION_DETAILS.md](./SUBMISSION_DETAILS.md) — Copy-ready Google Form submission answers & blocker ledger
 - [docs/INTEGRATION_SETUP.md](./docs/INTEGRATION_SETUP.md) — Supabase SQL migrations, RLS, Resend domain & rate-limit setup guide
-- [BUILD_LOG.md](./BUILD_LOG.md) — Daily engineering log
+- [BUILD_LOG.md](./BUILD_LOG.md) — Daily engineering log (exact 6-day rubric format)
+- [DEVLOG.md](./DEVLOG.md) — Chronological engineering decisions, fixes, and commit ledger
 - [docs/REQUIREMENTS.md](./docs/REQUIREMENTS.md) — Official assignment requirements & Day 1–6 tracker
 - [docs/CUSTOMER_INTERVIEW_GUIDE.md](./docs/CUSTOMER_INTERVIEW_GUIDE.md) — Neutral discovery interview guide
